@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NVDA 300 股分批買入、風控校準與極端事件實戰計劃（2026 年 12 月 18 日）</title>
+  <meta name="description" content="英偉達（NASDAQ: NVDA）300 股分批建倉、2,500 美元止損壓力測試、右側金字塔／波動率縮倉／防跳空期權價差實戰研究（2026 年 12 月 18 日最新校準）" />
+    <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b111a" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="NVDA 300股實戰計劃" />
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('nvda-plan-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+
+    :root {
+      --background: #f8f9fb;
+      --content: #f1f4f8;
+      --card: #ffffff;
+      --sidebar: #f1f4f8;
+      --border: #d5dde8;
+      --card-border: #e5eaf1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #1e293b;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #e2e8f0;
+      --link: #1d4ed8;
+      --success: #0f766e;
+      --warning: #b45309;
+      --error: #be123c;
+      --chart-1: #1d4ed8;
+      --chart-2: #0284c7;
+      --chart-3: #64748b;
+      --chart-4: #0f766e;
+      --chart-5: #b45309;
+      --chart-6: #be123c;
+    }
+    html.dark {
+      --background: #0b111a;
+      --content: #111927;
+      --card: #151f2e;
+      --sidebar: #111927;
+      --border: #273549;
+      --card-border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e293b;
+      --link: #60a5fa;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #f43f5e;
+      --chart-1: #3b82f6;
+      --chart-2: #38bdf8;
+      --chart-3: #94a3b8;
+      --chart-4: #10b981;
+      --chart-5: #f59e0b;
+      --chart-6: #f43f5e;
+    }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Hiragino Sans CNS", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      line-height: 1.68;
+    }
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+    .sticky-header { background-color: color-mix(in srgb, var(--background) 92%, transparent); }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tint-success { background-color: color-mix(in srgb, var(--success) 11%, transparent); border-color: color-mix(in srgb, var(--success) 32%, transparent); }
+    .tint-warning { background-color: color-mix(in srgb, var(--warning) 12%, transparent); border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
+    .tint-error   { background-color: color-mix(in srgb, var(--error) 11%, transparent); border-color: color-mix(in srgb, var(--error) 32%, transparent); }
+    .tint-primary { background-color: color-mix(in srgb, var(--primary) 10%, transparent); border-color: color-mix(in srgb, var(--primary) 30%, transparent); }
+    .tint-muted   { background-color: color-mix(in srgb, var(--muted-foreground) 8%, transparent); border-color: var(--border); }
+    .nav-pill.active,
+    .seg-btn.active,
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .report-table { width: 100%; border-collapse: collapse; }
+    .report-table th {
+      font-weight: 600;
+      white-space: nowrap;
+      border-bottom: 1.5px solid var(--border);
+      padding: 0.6rem 0.7rem;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+      text-align: left;
+      background-color: color-mix(in srgb, var(--content) 65%, transparent);
+    }
+    .report-table td {
+      border-bottom: 1px solid var(--card-border);
+      padding: 0.6rem 0.7rem;
+      font-size: 0.8125rem;
+      vertical-align: top;
+    }
+    .report-table tbody tr:hover {
+      background-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    .report-table tr.row-highlight {
+      background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+    }
+    .report-table tr.row-danger {
+      background-color: color-mix(in srgb, var(--error) 8%, transparent);
+    }
+    .chart-tooltip {
+      pointer-events: none;
+      position: absolute;
+      z-index: 30;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 14%, transparent);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      min-width: 185px;
+      max-width: 260px;
+    }
+    .section-anchor { scroll-margin-top: 4.5rem; }
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .check-card {
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .check-card.checked {
+      background-color: color-mix(in srgb, var(--success) 10%, transparent);
+      border-color: color-mix(in srgb, var(--success) 40%, transparent);
+    }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .acc-chevron { transform: rotate(180deg); }
+    .acc-chevron { transition: transform 0.18s ease; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Reading Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-0.5 z-50 bg-transparent">
+    <div id="read-progress" class="h-full bg-[var(--primary)] transition-[width] duration-75" style="width: 0%"></div>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-40 sticky-header backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+        <span class="font-mono text-xs font-bold tracking-wider px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">NVDA</span>
+        <span class="text-xs sm:text-sm font-semibold truncate">300 股實戰與風控計劃</span>
+      </div>
+      <nav aria-label="章節導覽" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 min-w-0">
+        <a href="#sec-overview" class="nav-pill active whitespace-nowrap text-xs px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">戰況總覽</a>
+        <a href="#sec-stress" class="nav-pill whitespace-nowrap text-xs px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">壓力測試與計算機</a>
+        <a href="#sec-chart" class="nav-pill whitespace-nowrap text-xs px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">走勢與牆位</a>
+        <a href="#sec-plans" class="nav-pill whitespace-nowrap text-xs px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">三大實戰方案</a>
+        <a href="#sec-fundamental" class="nav-pill whitespace-nowrap text-xs px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">基本面與管治</a>
+        <a href="#sec-discipline" class="nav-pill whitespace-nowrap text-xs px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">紀律與紅線</a>
+        <a href="#sec-sources" class="nav-pill whitespace-nowrap text-xs px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">資料來源</a>
+      </nav>
+          <button id="theme-toggle" type="button" aria-label="切換深淺色模式" title="切換深淺色模式" class="shrink-0 text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer transition-colors"><span id="theme-label">深色</span></button>
+</div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+
+    <!-- ==================== 1. 戰況總覽 ==================== -->
+    <section id="sec-overview" class="section-anchor space-y-5">
+      <div class="border-b border-[var(--border)] pb-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center gap-2 font-mono">
+            <span>INSTITUTIONAL TRADING &amp; RISK PLAN</span>
+            <span>·</span>
+            <span>NASDAQ: NVDA</span>
+            <span>·</span>
+            <span>基準：2026 年 12 月 18 日 15:30 HKT</span>
+          </div>
+          <span class="font-mono text-xs px-2 py-0.5 rounded border tint-warning text-[var(--warning)] font-semibold">今日 12/18 四巫日 Quadruple Witching</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug text-[var(--foreground)]">
+          英偉達（NVDA）300 股分批買入、風控校準與極端事件實戰計劃
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-4xl">
+          12/17 暴漲 +11.75% 至 US$137.77 之後，為何「現價一口氣掃 300 股＋硬壓 US$2,500 止損」反而更致命？結合最新 10-Q 內控鑑識、Lutnick 聽證會、Anthropic US$170 億融資傳聞與四巫日籌碼，提供三套 Python 100% 驗證之機構級執行路徑。
+        </p>
+
+        <!-- Breaking Dec 17-18 Update Banner -->
+        <div class="p-4 rounded-xl border tint-warning space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-bold text-[var(--warning)]">
+              12 月 17–18 日突發市況更新｜暴漲 +11.75% 後盤後回吐，四巫日嚴禁開盤追高
+            </div>
+            <span class="font-mono text-xs font-semibold tabular-nums text-[var(--foreground)]">12/17 收 $137.77｜盤後 ~$134.88–$135.37</span>
+          </div>
+          <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">
+            週四（12/17）NVDA 跳空急升 <strong>+11.75%（+$14.49）至 $137.77</strong>（開 $130.41／高 $138.46／低 <strong>$130.35</strong>／量 <strong>3.846 億股</strong>［S&amp;P Global］），主因彭博獨家披露 <strong>Anthropic 洽談約 $170 億美元貸款</strong>採購 NVDA 晶片，及商務部長 <strong>Howard Lutnick</strong> 參院聽證力挺黃仁勳。惟<strong>盤後受美光（MU）業績利多出盡急挫 ~6%</strong> 拖累，NVDA 回吐至 <strong>~$134.88–$135.37（-1.7% 至 -2.1%）</strong>；加上參院宣布要求傳喚 <strong>4 名 NVDA 董事與法務長於 2027/1/29 前作證</strong>，且今日 <strong>12/18 四巫日 $130 履約價囤積 73 萬張 OI</strong>（28.6 萬 Call／44.4 萬 Put），盤中極易雙向洗盤。
+          </p>
+        </div>
+
+        <!-- 4 Core KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">最新官方收盤（12/17）</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-2xl font-bold tabular-nums">$137.77</span>
+              <span class="text-xs font-bold tabular-nums text-[var(--success)]">+11.75%</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums mt-1">
+              距 ATH $243.37 回撤 <strong class="text-[var(--error)]">-43.39%</strong>｜盤後 ~$135.37
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">預設投資約束（Mandate）</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-2xl font-bold tabular-nums">300 股</span>
+              <span class="text-xs font-semibold tabular-nums text-[var(--primary)]">目標 $180</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums mt-1">
+              止損紅線 <strong class="text-[var(--error)]">≤ $2,500</strong>｜距目標 <strong class="text-[var(--success)]">+30.65%</strong>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border tint-error">
+            <div class="text-xs text-[var(--muted-foreground)]">波動率與 300 股風控現實</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-2xl font-bold tabular-nums text-[var(--error)]">0.86× ATR</span>
+              <span class="text-xs font-semibold tabular-nums text-[var(--error)]">14D ATR $9.64</span>
+            </div>
+            <div class="text-xs text-[var(--foreground)] tabular-nums mt-1">
+              300 股緩衝僅 <strong>$8.33/股（-6.05%）</strong>｜30 日掃損率 <strong>72.6%</strong>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)]">估值與華爾街共識（65 家）</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span class="text-2xl font-bold tabular-nums text-[var(--success)]">8.29×</span>
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">FY28E P/E</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular-nums mt-1">
+              NTM 9.55×｜華爾街均價 <strong class="text-[var(--foreground)]">$232.07</strong>（+68.5%）
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Decision Matrix Card -->
+      <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
+          <h2 class="text-base sm:text-lg font-bold">一句話點揀：三套驗證方案快速決策矩陣</h2>
+          <span class="text-xs font-mono px-2.5 py-0.5 rounded border tint-error text-[var(--error)] font-semibold">嚴禁 $137.77 一次掃 300 股（-20% 跳空實損 -$8,265）</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-4 rounded-lg border tint-success space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[var(--success)]">強烈推薦｜風險最優解</span>
+              <span class="text-xs font-mono font-bold tabular-nums text-[var(--success)]">100% 防跳空</span>
+            </div>
+            <div class="text-sm font-bold">方案 C1：牛市看漲價差</div>
+            <p class="text-xs text-[var(--foreground)] leading-relaxed">
+              買入 <strong>2027/09/17 3× $155/$180 Call 價差</strong>，僅花 <strong>$2,212</strong> 即享 300 股等值上行，合約鎖死最大虧損 ≤ $2,500（就算股價跌至 $80 亦無爆倉），釋放 <strong>$39,119 現金</strong>放 4% 短債再賺 ~$1,170 利息。
+            </p>
+            <div class="pt-1 text-xs font-mono tabular-nums text-[var(--muted-foreground)]">到期 ≥$180 淨利 +$5,288（R:R 2.39:1）</div>
+          </div>
+
+          <div class="p-4 rounded-lg border tint-primary space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[var(--primary)]">首選正股｜堅持 300 股</span>
+              <span class="text-xs font-mono font-bold tabular-nums text-[var(--primary)]">90 / 100 / 110</span>
+            </div>
+            <div class="text-sm font-bold">方案 A1：右側三段金字塔</div>
+            <p class="text-xs text-[var(--foreground)] leading-relaxed">
+              不追 12/17 急升；等回踩 <strong>$133.50 買 90 股</strong>（止損 $116.50，抗 -20% 跳空），確認站破 <strong>20DMA ($142)</strong> 與 <strong>$150 牆 ($151)</strong> 才分批加至 300 股，並同步上移統一止損鎖死計畫風險 ≤ $2,175。
+            </p>
+            <div class="pt-1 text-xs font-mono tabular-nums text-[var(--muted-foreground)]">達 $180 獲利 +$11,175（R:R 5.14:1）</div>
+          </div>
+
+          <div class="p-4 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[var(--foreground)]">最省心正股｜放棄 300 股執念</span>
+              <span class="text-xs font-mono font-bold tabular-nums text-[var(--muted-foreground)]">2.21×–3.04× ATR</span>
+            </div>
+            <div class="text-sm font-bold">方案 B：按 ATR 倒推安全股數</div>
+            <p class="text-xs text-[var(--foreground)] leading-relaxed">
+              以損定量：止損藏在 52 週低點外 <strong>$116.50</strong> → 買 <strong>117 股</strong>（回測 $134.50 可買 138 股），30 日掃損率由 72.6% 驟降至 <strong>33.4%</strong>；若求抗 -20% 跳空則買 <strong>85 股</strong>（止損 $108.50）。
+            </p>
+            <div class="pt-1 text-xs font-mono tabular-nums text-[var(--muted-foreground)]">達 $180 獲利 +$4,941（無時間耗損）</div>
+          </div>
+        </div>
+
+        <!-- Summary Comparison Table -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span class="font-semibold">四大方案全景指標一覽（12/17 收盤 $137.77 基準）</span>
+            <span class="sm:hidden">左右滑動表格 →</span>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+            <table class="report-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>執行方案</th>
+                  <th>股數／合約</th>
+                  <th>名目投入</th>
+                  <th>計畫最大虧損</th>
+                  <th>$180 潛在獲利</th>
+                  <th>盈虧比</th>
+                  <th>隔夜 -20% 實損</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-danger">
+                  <td class="font-semibold text-[var(--error)]">原始構想（反對）<div class="text-xs font-normal text-[var(--muted-foreground)]">現價 $137.77 掃 300 股</div></td>
+                  <td>300 股</td>
+                  <td>$41,331</td>
+                  <td class="text-[var(--error)] font-semibold">-$2,499<div class="text-xs font-normal">止損 $129.44</div></td>
+                  <td>+$12,669<div class="text-xs text-[var(--muted-foreground)]">+30.7%</div></td>
+                  <td>5.07 : 1</td>
+                  <td class="text-[var(--error)] font-bold">-$8,265<div class="text-xs font-normal">3.31× 爆倉!</div></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td class="font-semibold text-[var(--primary)]">方案 A1-回測（首選 300 股）<div class="text-xs font-normal text-[var(--muted-foreground)]">右側金字塔 90/100/110</div></td>
+                  <td>90→190→<strong>300 股</strong></td>
+                  <td>$12,015→$42,825</td>
+                  <td class="text-[var(--success)] font-semibold">-$1,530→-$2,175<div class="text-xs font-normal">全階段 ≤$2,500</div></td>
+                  <td class="text-[var(--success)] font-semibold">+$11,175<div class="text-xs font-normal">+26.1%</div></td>
+                  <td class="font-semibold">5.14 : 1</td>
+                  <td>T1 <strong class="text-[var(--success)]">-$2,403</strong><div class="text-xs text-[var(--warning)]">T3 -$6,585*</div></td>
+                </tr>
+                <tr>
+                  <td class="font-semibold">方案 A1-突破（無回測備案）<div class="text-xs font-normal text-[var(--muted-foreground)]">突破 20EMA 85/95/120</div></td>
+                  <td>85→180→<strong>300 股</strong></td>
+                  <td>$12,028→$45,452</td>
+                  <td>-$1,573→-$2,403</td>
+                  <td>+$8,548<div class="text-xs text-[var(--muted-foreground)]">+18.8%</div></td>
+                  <td>3.56 : 1</td>
+                  <td>T1 <strong class="text-[var(--success)]">-$2,405</strong><div class="text-xs text-[var(--warning)]">T3 -$7,292*</div></td>
+                </tr>
+                <tr>
+                  <td class="font-semibold">方案 B（B-S3 核心縮倉）<div class="text-xs font-normal text-[var(--muted-foreground)]">止損 $116.50（2.21× ATR）</div></td>
+                  <td><strong>117 股</strong><div class="text-xs text-[var(--muted-foreground)]">回測可 138 股</div></td>
+                  <td>$16,119</td>
+                  <td class="text-[var(--success)] font-semibold">-$2,489</td>
+                  <td>+$4,941<div class="text-xs text-[var(--muted-foreground)]">+30.7%</div></td>
+                  <td>1.99 : 1</td>
+                  <td>-$3,224<div class="text-xs text-[var(--muted-foreground)]">B-S4 僅 -$2,342</div></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td class="font-semibold text-[var(--success)]">方案 C1（100% 鎖風險推薦）<div class="text-xs font-normal text-[var(--muted-foreground)]">2027/9/17 3× $155/$180</div></td>
+                  <td><strong>3 口</strong><div class="text-xs text-[var(--muted-foreground)]">300 股等值</div></td>
+                  <td><strong>$2,212</strong><div class="text-xs text-[var(--success)]">釋放 $39,119</div></td>
+                  <td class="text-[var(--success)] font-bold">-$2,212<div class="text-xs font-normal">合約絕對硬頂</div></td>
+                  <td class="text-[var(--success)] font-semibold">+$5,288<div class="text-xs font-normal">+239% 投入報酬</div></td>
+                  <td class="font-semibold">2.39 : 1</td>
+                  <td class="text-[var(--success)] font-bold">-$2,212<div class="text-xs font-normal">100% 免疫跳空</div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            *註：方案 A1 滿倉 300 股跨過 2 月底 Q4 財報／PwC 10-K 審計簽字日時，隔夜跳空風險會放大至 -$6,585，因此必須遵守「重大二元事件前減倉回 ≤100–125 股或轉為方案 C1」鐵律。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 300 股壓力測試與互動計算機 ==================== -->
+    <section id="sec-stress" class="section-anchor space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">二、300 股數學壓力測試 &amp; 互動即時風控計算機</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+            即時調整入場價、最大虧損預算、目標價與股數，實測 ATR 緩衝、安全倉位與隔夜跳空爆倉倍數
+          </p>
+        </div>
+        <span class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] tabular-nums">14D Wilder ATR = $9.64（7.00%）</span>
+      </div>
+
+      <!-- Interactive Live Calculator Card -->
+      <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm font-bold">互動風控與跳空模擬計算機（Live Risk &amp; Gap Calculator）</div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-[var(--muted-foreground)] mr-1">快捷入場價：</span>
+            <button type="button" class="preset-btn seg-btn active text-xs px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer tabular-nums" data-entry="137.77">$137.77 昨收</button>
+            <button type="button" class="preset-btn seg-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer tabular-nums" data-entry="135.00">$135.00 盤後回踩</button>
+            <button type="button" class="preset-btn seg-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer tabular-nums" data-entry="133.50">$133.50 理想回測</button>
+            <button type="button" class="preset-btn seg-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer tabular-nums" data-entry="123.28">$123.28 12/16基準</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Sliders Column -->
+          <div class="lg:col-span-5 space-y-4 p-4 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="calc-entry" class="font-semibold">入場價（Entry Price）</label>
+                <span id="val-entry" class="font-mono font-bold tabular-nums text-[var(--primary)]">$137.77</span>
+              </div>
+              <input id="calc-entry" type="range" min="115" max="160" step="0.01" value="137.77" class="w-full" />
+              <div class="flex justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
+                <span>$115</span><span>$137.77</span><span>$160</span>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="calc-loss" class="font-semibold">最大可接受虧損（Max Loss）</label>
+                <span id="val-loss" class="font-mono font-bold tabular-nums text-[var(--error)]">$2,500</span>
+              </div>
+              <input id="calc-loss" type="range" min="1000" max="5000" step="100" value="2500" class="w-full" />
+              <div class="flex justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
+                <span>$1,000</span><span>$2,500</span><span>$5,000</span>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="calc-target" class="font-semibold">目標價（Target Price）</label>
+                <span id="val-target" class="font-mono font-bold tabular-nums text-[var(--success)]">$180.00</span>
+              </div>
+              <input id="calc-target" type="range" min="160" max="220" step="1" value="180" class="w-full" />
+              <div class="flex justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
+                <span>$160</span><span>$180</span><span>$220</span>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="calc-shares" class="font-semibold">買入股數（Shares）</label>
+                <span id="val-shares" class="font-mono font-bold tabular-nums text-[var(--foreground)]">300 股</span>
+              </div>
+              <input id="calc-shares" type="range" min="50" max="500" step="10" value="300" class="w-full" />
+              <div class="flex justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
+                <span>50 股</span><span>300 股</span><span>500 股</span>
+              </div>
+            </div>
+
+            <!-- Optimal Share Sizing Auto-Output -->
+            <div class="pt-3 border-t border-[var(--border)] space-y-2">
+              <div class="text-xs font-bold text-[var(--foreground)]">按結構支撐牆倒推之安全股數（不超標預算）</div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded-md bg-[var(--card)] border border-[var(--border)]">
+                  <div class="text-xs text-[var(--muted-foreground)]">止損 $116.50</div>
+                  <div id="opt-116" class="text-sm font-bold tabular-nums text-[var(--primary)] mt-0.5">117 股</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">52W 低點外</div>
+                </div>
+                <div class="p-2 rounded-md bg-[var(--card)] border border-[var(--border)]">
+                  <div class="text-xs text-[var(--muted-foreground)]">止損 $108.50</div>
+                  <div id="opt-108" class="text-sm font-bold tabular-nums text-[var(--success)] mt-0.5">85 股</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">$110 Put 外</div>
+                </div>
+                <div class="p-2 rounded-md bg-[var(--card)] border border-[var(--border)]">
+                  <div class="text-xs text-[var(--muted-foreground)]">止損 $98.50</div>
+                  <div id="opt-98" class="text-sm font-bold tabular-nums text-[var(--success)] mt-0.5">63 股</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">$100 堡壘外</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Outputs & Bar Chart Column -->
+          <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">總名目本金</div>
+                <div id="out-notional" class="text-base font-bold tabular-nums mt-0.5">$41,331</div>
+                <div id="out-shares-note" class="text-xs text-[var(--muted-foreground)] tabular-nums">300 股 × $137.77</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">強制硬止損價</div>
+                <div id="out-stop" class="text-base font-bold tabular-nums text-[var(--error)] mt-0.5">$129.44</div>
+                <div id="out-risk-sh" class="text-xs text-[var(--muted-foreground)] tabular-nums">-$8.33 (-6.05%)</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">ATR 容錯倍數</div>
+                <div id="out-atr" class="text-base font-bold tabular-nums text-[var(--error)] mt-0.5">0.86× ATR</div>
+                <div id="out-atr-badge" class="text-xs font-semibold text-[var(--error)]">極高掃損風險</div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">達目標潛在獲利</div>
+                <div id="out-profit" class="text-base font-bold tabular-nums text-[var(--success)] mt-0.5">+$12,669</div>
+                <div id="out-rr" class="text-xs text-[var(--muted-foreground)] tabular-nums">R:R 5.07 : 1</div>
+              </div>
+            </div>
+
+            <!-- Live Overnight Gap Stress Bar Chart (SVG) -->
+            <div class="p-4 rounded-lg border border-[var(--card-border)] bg-[var(--background)] relative">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="text-xs font-bold">隔夜跳空實際虧損模擬 vs. 紅色止損預算線（點擊／懸停查看明細）</div>
+                <div id="gap-alert-tag" class="text-xs font-mono font-semibold text-[var(--error)] tabular-nums">-20% 跳空實損 -$8,266（3.31×）</div>
+              </div>
+              <svg id="calc-gap-svg" viewBox="0 0 600 220" class="w-full h-auto block" role="img" aria-label="隔夜跳空虧損壓力測試柱狀圖"></svg>
+              <div id="calc-gap-tooltip" class="chart-tooltip"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verified Dec 17 vs Dec 16 Stress Comparison Toggle -->
+      <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">300 股一次滿倉掃損機率與危機跳空核實表（Python GBM &amp; 20,000 次蒙地卡羅）</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">切換對比 12/17 暴漲後（$137.77）與 12/16 基準（$123.28），驗證為何「反彈後追高掃 300 股」結構更差</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" class="stress-toggle seg-btn active text-xs px-3 py-1.5 rounded-md border border-[var(--border)] cursor-pointer font-semibold" data-base="dec17">12/17 最新 $137.77</button>
+            <button type="button" class="stress-toggle seg-btn text-xs px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer font-semibold" data-base="dec16">12/16 基準 $123.28</button>
+          </div>
+        </div>
+
+        <div id="stress-summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+
+        <!-- Stop-out Probability Table -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span class="font-semibold">GBM 首達時間模型：觸及強制止損機率</span>
+            <span class="sm:hidden">左右滑動表格 →</span>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+            <table class="report-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>年化波動率假設（IV）</th>
+                  <th>單日 1σ</th>
+                  <th>5 日掃損</th>
+                  <th>10 日掃損</th>
+                  <th>21 日（1 月）掃損</th>
+                  <th>63 日掃損</th>
+                  <th>先掃損再無緣 $180（μ=0%）</th>
+                  <th>先掃損再無緣 $180（μ=+25%）</th>
+                </tr>
+              </thead>
+              <tbody id="stress-prob-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Crisis Monte Carlo Callout -->
+        <div class="p-3.5 rounded-lg border tint-error text-xs sm:text-sm leading-relaxed">
+          <strong>63 日危機蒙地卡羅模擬（20,000 條路徑，12/17 $137.77 基準，56.9% IV＋每日 2.5% 機率爆發 -8% 至 -18% 跳空）：</strong>
+          高達 <strong class="text-[var(--error)]">88.7%</strong> 路徑遭掃損出局（僅 <strong>9.8%</strong> 先達 $180）；觸發止損時條件平均實損 <strong class="text-[var(--error)]">-$3,200</strong>，P90 達 <strong>-$5,379</strong>，P95 達 <strong>-$6,524</strong>，P99 達 <strong>-$7,824</strong>；有 <strong>19.6%</strong> 案例虧損突破 $3,500、<strong>11.8%</strong> 突破 $5,000。
+        </div>
+
+        <!-- 9-Row Gap Table -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span class="font-semibold">隔夜跳空與盤中滑點爆倉測試（300 股 Stop-Market 實際成交模擬）</span>
+            <span class="sm:hidden">左右滑動表格 →</span>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+            <table class="report-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>衝擊情境</th>
+                  <th>實際成交價</th>
+                  <th>每股實損</th>
+                  <th>300 股實際虧損</th>
+                  <th>超出 $2,500 金額</th>
+                  <th>預算爆表倍數</th>
+                </tr>
+              </thead>
+              <tbody id="stress-gap-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 走勢結構、關鍵牆位與 ATR 圖譜 ==================== -->
+    <section id="sec-chart" class="section-anchor space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">三、12 月走勢結構、關鍵支撐阻力牆與 ATR 波動圖譜</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+            2026 年 12 月 1 日至 17 日 S&amp;P Global 官方每日 OHLCV K 線、成交量與期權 OI 牆位（支援懸停／手機點擊查閱）
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" class="chart-mode-btn seg-btn active text-xs px-3 py-1 rounded-md border border-[var(--border)] cursor-pointer" data-mode="full">全圖譜（$95–$186）</button>
+          <button type="button" class="chart-mode-btn seg-btn text-xs px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer" data-mode="zoom">近距 K 線（$115–$164）</button>
+        </div>
+      </div>
+
+      <!-- Interactive Candlestick + Volume + S&R SVG -->
+      <div class="p-4 sm:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--success)] inline-block"></span>陽線（收≥開）</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--error)] inline-block"></span>陰線（收&lt;開）</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-[var(--warning)] inline-block"></span>R1 20DMA / R2 $150 / R4 $180</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-[var(--primary)] inline-block"></span>S1 $130.35 / S3–S5 支撐牆</span>
+          </div>
+          <span class="font-mono">點擊或移至 K 線查看每日 OHLCV</span>
+        </div>
+
+        <div class="relative">
+          <svg id="price-chart-svg" viewBox="0 0 880 420" class="w-full h-auto block" role="img" aria-label="NVDA 2026年12月 K線、成交量與支撐阻力圖譜"></svg>
+          <div id="price-chart-tooltip" class="chart-tooltip"></div>
+        </div>
+
+        <!-- ATR & Technical Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[var(--card-border)]">
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>ATR 波動結構拆解：跳空風險佔逾四成</span>
+              <span class="font-mono tabular-nums text-[var(--error)]">14D ATR = $9.64（7.00%）</span>
+            </div>
+            <div class="w-full h-4 rounded-md overflow-hidden flex border border-[var(--border)] text-[11px] font-mono font-bold text-white">
+              <div style="width: 58.9%; background-color: var(--chart-1);" class="flex items-center justify-center">盤中 ADR $5.68 (59%)</div>
+              <div style="width: 41.1%; background-color: var(--chart-6);" class="flex items-center justify-center">跳空溢價 $3.96 (41%)</div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              12/17 單日真實波幅 TR 達 <strong>$15.18</strong>，近 30 日內有 5 天開盤直接跳空跌逾 -6.5%。這正是盤中 Stop-Market 止損無法防範隔夜缺口的根本原因。
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">已收復均線</div>
+              <div class="font-bold text-[var(--success)] mt-0.5">$126.28 / $126.42</div>
+              <div class="text-[var(--muted-foreground)]">5DMA / 200W SMA</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">眼前鐵板阻力</div>
+              <div class="font-bold text-[var(--warning)] mt-0.5">$139.63 / $141.14</div>
+              <div class="text-[var(--muted-foreground)]">20DMA / 20EMA</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">RSI14 / IV30</div>
+              <div class="font-bold mt-0.5">43.47 / 56.86%</div>
+              <div class="text-[var(--muted-foreground)]">IV 百分位 90.9%</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="text-[var(--muted-foreground)]">12/17 期權量</div>
+              <div class="font-bold mt-0.5">585 萬張</div>
+              <div class="text-[var(--muted-foreground)]">P/C 比 0.65｜RV20 134%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggleable S&R Table + Left vs Right Side Triggers -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold">12/18 支撐與阻力實戰行動表（基準 $137.77）</h3>
+            <div class="flex items-center gap-1">
+              <button type="button" class="sr-filter-btn seg-btn active text-xs px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer" data-sr="all">全部 (9)</button>
+              <button type="button" class="sr-filter-btn seg-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer" data-sr="res">上方阻力 R1–R4</button>
+              <button type="button" class="sr-filter-btn seg-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer" data-sr="sup">下方支撐 S1–S5</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+            <table class="report-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>層級</th>
+                  <th>價格區間</th>
+                  <th>距 $137.77</th>
+                  <th>籌碼、技術與實戰行動意義</th>
+                </tr>
+              </thead>
+              <tbody id="sr-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-4">
+          <div class="p-4 rounded-xl border tint-success space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wide text-[var(--success)]">右側確認信號（准許執行方案 A1）</div>
+            <ul class="text-xs space-y-1.5 list-disc pl-4 text-[var(--foreground)]">
+              <li><strong>回測買點（T1 首選）</strong>：四巫日／美光回踩 <strong>$130.50–$134.50</strong>，且收盤穩守 <strong>$130.35（12/17 起漲低點）</strong>。</li>
+              <li><strong>趨勢翻多（T2 觸發）</strong>：放量日線收破 <strong>R1 20DMA／20EMA（$139.63–$141.18）</strong>，脫離近月下跌通道。</li>
+              <li><strong>主升確立（T3 觸發）</strong>：放量收破 <strong>R2 $150 Call Wall</strong>（23.6% 回調位），打開 $165–$180 修復空間。</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl border tint-error space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wide text-[var(--error)]">左側陷阱信號（嚴禁追高或向下接刀）</div>
+            <ul class="text-xs space-y-1.5 list-disc pl-4 text-[var(--foreground)]">
+              <li><strong>開盤追價（$138–$141）</strong>：正撞 20DMA 鐵板與 12/4 缺口壓力，易淪為四巫日拉高出貨接盤俠。</li>
+              <li><strong>無條件向下攤平（A2）</strong>：股價砸穿 S1/S2 時越跌越買，最後一批止損僅剩 <strong>0.20×–0.31× ATR</strong>，一震即掃。</li>
+              <li><strong>收盤跌穿 $118.25</strong>：52 週低點失守代表 12/16–17 反轉徹底失敗，立刻轉向防守，切勿幻想加碼抄底。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 三大實戰方案互動對比 ==================== -->
+    <section id="sec-plans" class="section-anchor space-y-5">
+      <div class="border-b border-[var(--border)] pb-3 space-y-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">四、三大實戰方案（A1 / B / C1）與反面教材（A2）互動深度拆解</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+            切換分頁檢視每一套方案的精確股數、止損棘輪、期權盈虧曲線與負面反證（全部經 Python 100% 獨立校驗）
+          </p>
+        </div>
+
+        <!-- Plan Switcher Tabs -->
+        <div role="tablist" aria-label="實戰方案切換" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" role="tab" aria-selected="true" class="plan-tab tab-btn active whitespace-nowrap text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-[var(--border)] cursor-pointer" data-plan="a1">
+            方案 A1｜300 股右側金字塔（首選正股）
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="plan-tab tab-btn whitespace-nowrap text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer" data-plan="b">
+            方案 B｜按 ATR 倒推安全股數
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="plan-tab tab-btn whitespace-nowrap text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer" data-plan="c1">
+            方案 C1｜100% 防跳空期權價差（強烈推薦）
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="plan-tab tab-btn whitespace-nowrap text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer" data-plan="a2">
+            方案 A2｜反面教材：點解唔好越跌越買
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: PLAN A1 -->
+      <div id="panel-a1" class="plan-panel space-y-5">
+        <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold">方案 A1：右側條件式 300 股金字塔（止損只上不下，全階段風險 ≤ $2,500）</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">選擇適合您當前持倉狀態的執行路徑（回踩首選／無回踩突破備案／已持舊 T1 升級指引）</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="a1-sub-btn seg-btn active text-xs px-3 py-1.5 rounded-md border border-[var(--border)] cursor-pointer font-semibold" data-a1="pullback">回踩版 90/100/110（首選）</button>
+              <button type="button" class="a1-sub-btn seg-btn text-xs px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer font-semibold" data-a1="breakout">突破追強版 85/95/120</button>
+              <button type="button" class="a1-sub-btn seg-btn text-xs px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer font-semibold" data-a1="existing">已持第 1 注 100@$123.50 指引</button>
+            </div>
+          </div>
+
+          <div id="a1-sub-desc" class="p-3.5 rounded-lg border tint-primary text-xs sm:text-sm leading-relaxed"></div>
+
+          <!-- Interactive SVG Step-Up Stop-Ratchet Visual -->
+          <div class="p-4 rounded-lg bg-[var(--background)] border border-[var(--card-border)] relative">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="text-xs font-bold">三階段均價 vs. 統一止損棘輪上移圖（懸停／點擊各階段檢視分批損益）</div>
+              <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[var(--chart-1)] inline-block"></span>加碼成交價</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-[var(--chart-5)] inline-block"></span>累計均價</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-[var(--chart-6)] inline-block"></span>統一止損（上移）</span>
+              </div>
+            </div>
+            <svg id="a1-ratchet-svg" viewBox="0 0 760 250" class="w-full h-auto block" role="img" aria-label="方案 A1 均價與統一止損棘輪上移圖"></svg>
+            <div id="a1-ratchet-tooltip" class="chart-tooltip"></div>
+          </div>
+
+          <!-- Dynamic A1 Table -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span class="font-semibold">各階段掛單、止損與隔夜跳空實測明細</span>
+              <span class="sm:hidden">左右滑動表格 →</span>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+              <table class="report-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>階段與技術觸發條件</th>
+                    <th>新增 @ 價位</th>
+                    <th>累計 @ 均價</th>
+                    <th>總投入</th>
+                    <th>統一止損（牆外）</th>
+                    <th>空間 / ATR</th>
+                    <th>最大計畫虧損</th>
+                    <th>$180 獲利 (R:R)</th>
+                    <th>-15% / -20% 跳空實損</th>
+                  </tr>
+                </thead>
+                <tbody id="a1-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Existing T1 Extra Warning (shown dynamically when 'existing' selected, plus always visible Feb 10-K warning) -->
+          <div id="a1-existing-alert" class="hidden p-3.5 rounded-lg border tint-warning text-xs sm:text-sm leading-relaxed">
+            <strong>既有持倉關鍵警示（不可在 $137.77 追買整 100 股）：</strong>
+            若直接在 $137.77 追滿 100 股且止損放 $116.75，總計畫虧損將達 <strong class="text-[var(--error)]">-$2,777（違規超標！）</strong>。若堅持於 $137.77 市價追入，T2 股數必須縮減至 <strong>85 股</strong>（累計 185 股、均價 $130.06、統一止損 $116.75、總風險 -$2,462；T3 再補 115 股 @ $151.00 並將止損上調至 $130.00，總風險 -$2,425）。
+          </div>
+
+          <!-- Mandatory Late-Feb Q4/PwC 10-K Trim Warning -->
+          <div class="p-4 rounded-xl border tint-error space-y-1.5">
+            <div class="text-xs sm:text-sm font-bold text-[var(--error)]">
+              強制風控警示｜2 月底 Q4 業績與 PwC FY27 Form 10-K 審計簽字前必須減倉或轉倉！
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">
+              方案 A1 在 T1（90 股）階段可完全承受 -20% 隔夜跳空（實損 -$2,403 ≤ $2,500），但一旦滾動至 <strong>T2（190 股）或 T3（300 股滿倉）</strong>，若裸倉跨過 <strong>1 月底參院董事聽證會</strong> 或 <strong>2 月底 Q4 財報＋PwC 10-K 簽字日</strong>，單夜 -20% 崩盤實損將擴大至 <strong>-$4,631 至 -$6,585（2.6× 預算）</strong>。<strong>強制紀律：重大二元事件前，必須主動減倉回 ≤ 100–125 股，或將正股切換為方案 C1 牛市看漲價差。</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PLAN B -->
+      <div id="panel-b" class="plan-panel hidden space-y-5">
+        <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">方案 B：按 ATR 與支撐牆倒推安全股數（放棄 300 股執念，以損定量）</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                機構核心公式：<code class="px-1.5 py-0.5 rounded bg-[var(--content)] font-mono text-[var(--primary)]">最優股數 = floor($2,500 ÷ (入場價 − 結構止損價))</code>｜14D ATR = $9.64
+              </p>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded border tint-success text-[var(--success)] font-semibold">核心推薦：B-S3 117 股 / 穩健 B-S4 85 股</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-4 rounded-lg border tint-primary space-y-1">
+              <div class="text-xs font-bold text-[var(--primary)]">B-S3 核心推薦｜117 股（止損 $116.50）</div>
+              <div class="text-xs text-[var(--foreground)] leading-relaxed">
+                止損藏在 12/16 52 週低點（$118.25）外側 $1.75，享 <strong>2.21× ATR</strong> 呼吸空間！30 日掃損率由 72.6% 斷崖式降至 <strong>33.4%</strong>；若等四巫日回測 $134.50 入場更可買 <strong>138 股</strong>（目標獲利 +$6,279）。
+              </div>
+            </div>
+            <div class="p-4 rounded-lg border tint-success space-y-1">
+              <div class="text-xs font-bold text-[var(--success)]">B-S4 / B-S5 抗跳空堡壘｜85 股 / 63 股</div>
+              <div class="text-xs text-[var(--foreground)] leading-relaxed">
+                止損分別設於 <strong>$108.50（$110 Put Wall 外）</strong> 及 <strong>$98.50（$100 Put 堡壘外）</strong>，不僅 30 日掃損率壓至 <strong>4.8%–16.4%</strong>，連 <strong>-20% 隔夜暴跌實損（-$1,736 至 -$2,342）亦全程壓在 $2,500 紅線內！</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span class="font-semibold">五級安全分層 vs. 原始 300 股對照表</span>
+              <span class="sm:hidden">左右滑動表格 →</span>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+              <table class="report-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>方案分層與牆外止損</th>
+                    <th>入場價</th>
+                    <th>結構止損</th>
+                    <th>空間 / ATR</th>
+                    <th>最優股數</th>
+                    <th>投入本金</th>
+                    <th>最大計畫虧損</th>
+                    <th>$180 獲利 (R:R)</th>
+                    <th>30D 掃損率<br>(56.9% / 62.3% IV)</th>
+                    <th>隔夜 -20% 實損</th>
+                  </tr>
+                </thead>
+                <tbody id="plan-b-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Visual Comparison Bars -->
+          <div class="p-4 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-2.5">
+            <div class="text-xs font-bold">縮倉效益直觀對比：30 日掃損率（左）與 -20% 隔夜實損（右）</div>
+            <div id="plan-b-bars" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PLAN C1 -->
+      <div id="panel-c1" class="plan-panel hidden space-y-5">
+        <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">方案 C1：牛市看漲價差（Bull Call Debit Spread）——唯一 100% 鎖死 $2,500 防跳空方案</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                以 $137.77、r=4.0%、q=0.81% 精算；於 12/17 收盤偏斜 IV 及盤中較高平緩 IV 壓力測試下，全部 6 組均嚴格 ≤ $2,500 並預留 $177–$462 滑點緩衝
+              </p>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded border tint-success text-[var(--success)] font-semibold">首選：2027/09/17 3× $155/$180（-$2,212）</span>
+          </div>
+
+          <!-- Interactive SVG Payoff Diagram -->
+          <div class="p-4 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-3 relative">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold">到期盈虧曲線對比：方案 C1（硬底防跳空）vs. 未對沖 300 股正股（斷崖爆倉）</div>
+              <div class="flex items-center gap-2">
+                <label for="c1-select" class="text-xs text-[var(--muted-foreground)]">選擇價差組合：</label>
+                <select id="c1-select" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono cursor-pointer"></select>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)]">
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-[var(--chart-4)] inline-block"></span>方案 C1 到期淨損益（鎖底 ≤$2,500）</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-[var(--chart-6)] inline-block"></span>未對沖 300 股正股（@$137.77）</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 border-t border-dashed border-[var(--warning)] inline-block"></span>-$2,500 風險紅線</span>
+            </div>
+            <div class="relative">
+              <svg id="c1-payoff-svg" viewBox="0 0 760 280" class="w-full h-auto block" role="img" aria-label="方案 C1 與未對沖 300 股到期盈虧曲線對比圖"></svg>
+              <div id="c1-payoff-tooltip" class="chart-tooltip"></div>
+            </div>
+          </div>
+
+          <!-- Plan C1 Full Table -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span class="font-semibold">12/18 重新校準之六組推薦牛市看漲價差</span>
+              <span class="sm:hidden">左右滑動表格 →</span>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+              <table class="report-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>到期日（DTE / ATM IV）</th>
+                    <th>口數（股數）</th>
+                    <th>買／賣履約價</th>
+                    <th>偏斜 IV</th>
+                    <th>預估淨權利金</th>
+                    <th>絕對最大虧損<br>(偏斜 / 平緩 / 壓力)</th>
+                    <th>滑點緩衝</th>
+                    <th>≥$180 淨利 (R:R)</th>
+                    <th>打和點</th>
+                    <th>每日 Theta / Vega對沖</th>
+                    <th>釋放現金（4% 利息）</th>
+                    <th>隱含 P(≥180)</th>
+                  </tr>
+                </thead>
+                <tbody id="plan-c1-tbody"></tbody>
+              </table>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] space-y-1">
+              <p>註 1：2027/6/19（六）為美國六月節（Juneteenth），交易所於 6/18（五）休市，故 6 月標準月期權依法提前至 <strong>2027/06/17（週四）</strong>到期。</p>
+              <p>註 2：12/17 急漲至 $137.77 後，原本 3× Sep/Jun $150/$180 及 3× Mar $145/$180 在偏斜 IV 下權利金已升至 <strong>$2,628–$2,829</strong>（超標 $2,500），已自動剔除。</p>
+            </div>
+          </div>
+
+          <!-- 4 Structural Advantages + HK Broker Tips -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-4 rounded-lg border tint-success space-y-1.5">
+              <div class="font-bold text-[var(--success)]">方案 C1 四大結構性優勢</div>
+              <ul class="space-y-1 list-disc pl-4 text-[var(--foreground)]">
+                <li><strong>100% 免疫跳空與洗盤</strong>：就算 PwC 辭職令股價腰斬至 $70，最大虧損合約鎖死 -$2,038 至 -$2,323，絕不觸發掃損。</li>
+                <li><strong>87%–95% Vega 對沖</strong>：賣出 $180 Call 抵銷絕大部分 IV 下跌傷害，避開單買 Call 常見的 IV Crush。</li>
+                <li><strong>釋放 $3.9 萬現金收息</strong>：買入 4% 美國短債／貨基，9 個月產生約 <strong>+$1,170 利息</strong>，直接補貼逾一半權利金成本！</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1.5">
+              <div class="font-bold text-[var(--foreground)]">香港券商（富途／IBKR）實務下單鐵律</div>
+              <ul class="space-y-1 list-disc pl-4 text-[var(--foreground)]">
+                <li>須開通 <strong>Level 3／保證金期權權限</strong>（支援 Vertical Debit Spread）。</li>
+                <li>必須使用<strong>單一組合限價單（Combo Limit Order）</strong>掛於中間價（Mid）附近，<strong>嚴禁分腿落單</strong>以防行情滑點。</li>
+                <li>香港券商閒置活期利率通常偏低，須主動申購 T-Bill 或美元貨幣基金方可鎖定 4% 年化補貼。</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Plan C2 Proof Box -->
+          <div class="p-4 rounded-xl border tint-error space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-bold text-[var(--error)]">數學否定證明｜為何 300 股「保護性賣權（Married Put）」與「$180 領口（Collar）」全數失效？</div>
+              <span class="text-xs font-mono font-bold text-[var(--error)]">7 / 7 結構全部超標 $2,500！</span>
+            </div>
+            <p class="text-xs text-[var(--foreground)] leading-relaxed">
+              在 53%–57% 高 IV 與明顯 Put Skew 下，替 300 股正股買入 $135P 保護成本極高；若靠賣出 Call 將總最大虧損壓進 $2,500（要求淨對沖成本 ≤ $5.56/股），必須將上方獲利天花板砍死於 <strong>$157（3 月）／$159（6 月）／$161（9 月）</strong>——徹底摧毀 $180 目標。因此 <strong>方案 C1 在所有維度嚴格勝出</strong>。
+            </p>
+            <div class="overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
+              <table class="report-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>300 股對沖結構（@$137.77）</th>
+                    <th>買 Put 成本</th>
+                    <th>賣 $180C 收入</th>
+                    <th>淨對沖成本/股</th>
+                    <th>合約絕對最大虧損</th>
+                    <th>$180 淨利</th>
+                    <th>是否 ≤ $2,500</th>
+                  </tr>
+                </thead>
+                <tbody id="plan-c2-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: PLAN A2 WARNING -->
+      <div id="panel-a2" class="plan-panel hidden space-y-5">
+        <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+          <div class="p-4 rounded-lg border tint-error space-y-1.5">
+            <div class="text-sm font-bold text-[var(--error)]">方案 A2 反面教材｜點解千祈唔好「左側越跌越買」攤平 300 股？</div>
+            <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">
+              不少散戶見 $137.77 升太急，會想往下掛單分三注接飛刀拉低均價至 $126–$131。但 Python 精算證明，在 $2,500 止損硬上限約束下，左側越跌越買會觸發<strong>三大致命結構自毀</strong>：
+            </p>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+            <table class="report-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>左側接刀版本（湊滿 300 股）</th>
+                  <th>攤平均價（投入）</th>
+                  <th>強制統一止損</th>
+                  <th>計畫虧損</th>
+                  <th>距第 3 批買價剩餘空間</th>
+                  <th>$180 獲利 (R:R)</th>
+                  <th>第 3 批後 -15% / -20% 實損</th>
+                </tr>
+              </thead>
+              <tbody id="plan-a2-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-lg border tint-error space-y-1">
+              <div class="font-bold text-[var(--error)]">1. 逆向選擇（Adverse Selection）</div>
+              <p class="text-[var(--foreground)]">若 NVDA 直接噴向 $180，你只買到第 1 注 60–100 股；<strong>只有股價一路砸穿支撐時，你才會被迫滿倉 300 股</strong>。</p>
+            </div>
+            <div class="p-3.5 rounded-lg border tint-error space-y-1">
+              <div class="font-bold text-[var(--error)]">2. 剃刀邊緣止損（0.20×–0.31× ATR）</div>
+              <p class="text-[var(--foreground)]">第 3 批成交後，為守住 -$2,500 預算，止損距離僅剩 <strong>$1.90–$3.03（不到 2 小時正常波動）</strong>，極高機率當日即遭洗盤止損。</p>
+            </div>
+            <div class="p-3.5 rounded-lg border tint-error space-y-1">
+              <div class="font-bold text-[var(--error)]">3. 順勢下跌疊加跳空爆倉</div>
+              <p class="text-[var(--foreground)]">滿倉 300 股處於弱勢慣性時遇負面新聞跳空 -15% 至 -20%，實損直飆 <strong>-$7,012 至 -$9,397（2.8×–3.8× 預算）</strong>。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 基本面、管治危機與 $180 估值現實 ==================== -->
+    <section id="sec-fundamental" class="section-anchor space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border)] pb-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">五、基本面印鈔機、管治危機時間軸與 $180 估值現實</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+            為何市值 $3.31 兆的 AI 龍頭僅交易於 8.29× FY28E P/E？拆解 Q3 Form 10-Q 營運奇蹟與四大管治折價根源
+          </p>
+        </div>
+        <button id="toggle-all-timeline" type="button" class="text-xs px-3 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] cursor-pointer">展開全部時間軸</button>
+      </div>
+
+      <!-- Two-Column Fundamental vs Governance Clash -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 sm:p-5 rounded-xl border tint-success space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wide text-[var(--success)]">多頭硬核本業｜Q3 10-Q 零財報重述</span>
+            <span class="font-mono text-xs font-bold text-[var(--success)] tabular-nums">8.29× FY28E P/E</span>
+          </div>
+          <ul class="text-xs sm:text-sm space-y-2 list-disc pl-4 text-[var(--foreground)]">
+            <li><strong>單季營收 $1,158.44 億（+103.2% YoY／+20.4% QoQ）</strong>，資料中心 $1,076.1 億（+110% YoY，佔 93%）；GAAP 毛利率 <strong>74.8%</strong>、淨利 <strong>$652.9 億（+104.6%）</strong>、EPS <strong>$2.70</strong>。</li>
+            <li><strong>現金印鈔機</strong>：前九個月營業現金流 <strong>$1,226.8 億</strong>；Q3 回饋股東 <strong>$281 億</strong>（回購 $222 億＋股息 $60 億，餘額 $2,273 億）。</li>
+            <li><strong>Vera Rubin 已量產出貨</strong>；Q4 官方指引營收 <strong>$1,300 億 ±3%</strong>（已假設零中國資料中心營收），毛利率 71%–72%。</li>
+            <li><strong>零數字重述</strong>：12/9 補交之 10-Q 明確聲明內控缺陷未引致過往或 Q3 財務數字錯報，高管已簽署 SOX 906，<strong>PwC 並未辭職</strong>。</li>
+          </ul>
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-xl border tint-error space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wide text-[var(--error)]">四大管治與尾部陰霾｜估值折價真正來源</span>
+            <span class="font-mono text-xs font-bold text-[var(--error)] tabular-nums">$1,180 億表外擔保</span>
+          </div>
+          <ul class="text-xs sm:text-sm space-y-2 list-disc pl-4 text-[var(--foreground)]">
+            <li><strong>兩項 ICFR 內控重大缺陷</strong>：高層基調失靈（黃仁勳與 Megaspeed／員工、Puri 與 Super Micro 未申報關係）＋舉報專線失靈；撤銷 FY26 10-K 及 Q1–Q2 10-Q 內控結論依賴性。</li>
+            <li><strong>$1,180 億表外合作夥伴擔保</strong>（含 $1,050 億 SB Energy／OpenAI 俄亥俄園區＋$95 億信用＋$35 億 Neocloud），逾帳上 <strong>$535 億現金</strong> 兩倍以上，外加 $3,900 億供應鏈採購承諾。</li>
+            <li><strong>五路監管調查＋罰款警告</strong>：SEC、DOJ（北加州大陪審團傳票）、BIS、加州及紐約州 AG；10-Q 首度警告出口罰款「合理可能且具重大性」，商務部 1 個月內推晶片「遠端鎖死」新規。</li>
+            <li><strong>PwC 年度審計簽字風險</strong>：2027 年 2 月底 PwC 是否接受黃仁勳簽署管理層聲明書並出具無保留意見，是全場最大 SMCI 式尾部地雷。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Chronology Accordion -->
+      <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <h3 class="text-sm sm:text-base font-bold">從 $243.37 腰斬至 $118.25 再反彈 $137.77：事件演變時間軸（點擊展開細節）</h3>
+        <div id="timeline-container" class="space-y-2"></div>
+      </div>
+
+      <!-- Wall Street Targets Visual + Valuation Multiples -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3 relative">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold">華爾街大行最新目標價分佈（12 月下修後 vs. 現價 $137.77）</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">65 家機構共識：51 買入 / 12 持有 / 2 賣出｜均值 $232.07（+68.5%）｜中位數 $230｜區間 $135–$350</p>
+            </div>
+          </div>
+          <div class="relative">
+            <svg id="pt-chart-svg" viewBox="0 0 600 295" class="w-full h-auto block" role="img" aria-label="華爾街投行最新目標價與現價對比圖"></svg>
+            <div id="pt-chart-tooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-sm sm:text-base font-bold">$180 目標價估值現實檢驗</h3>
+            <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+              <table class="report-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>盈利指標（共識 EPS）</th>
+                    <th>12/17 $137.77</th>
+                    <th>目標 $180</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>FY27E（$9.65）</td>
+                    <td>14.28×</td>
+                    <td>18.65×</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td class="font-semibold">NTM 12M（$14.42）</td>
+                    <td class="font-bold">9.55×</td>
+                    <td class="font-bold text-[var(--primary)]">12.48×</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td class="font-semibold">FY28E（$16.62）</td>
+                    <td class="font-bold text-[var(--success)]">8.29×</td>
+                    <td class="font-bold text-[var(--primary)]">10.83×</td>
+                  </tr>
+                  <tr>
+                    <td>FY29E（$21.49）</td>
+                    <td>6.41×</td>
+                    <td>8.38×</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-lg border tint-warning space-y-1.5 text-xs leading-relaxed">
+            <div class="font-bold text-[var(--warning)]">時間框架現實：$180 是 6–12 個月修復目標，非數週暴衝</div>
+            <p class="text-[var(--foreground)]">
+              估值上 $180 僅 <strong>10.83× FY28E</strong>（與美銀 BofA 下修後目標完全吻合），絕非天方夜譚；但 1 月底參院作證與 2 月底 PwC 10-K 兩大關卡未過前，估值重評難一蹴可幾。
+            </p>
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center font-mono tabular-nums">
+              <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">2027/03</div>
+                <div class="font-bold">14.6%</div>
+              </div>
+              <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">2027/06</div>
+                <div class="font-bold">20.0%</div>
+              </div>
+              <div class="p-1.5 rounded bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">2027/09</div>
+                <div class="font-bold text-[var(--primary)]">22.3%</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-[var(--muted-foreground)] text-center">期權市場隱含到期站上 $180 之風險中性機率</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 交易紀律、催化劑日曆與五大紅線 ==================== -->
+    <section id="sec-discipline" class="section-anchor space-y-5">
+      <div class="border-b border-[var(--border)] pb-3">
+        <h2 class="text-lg sm:text-xl font-bold">六、落單前五條紀律檢查清單、催化劑日曆與 5 條「一票否決」紅線</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+          克服「必買 300 股絕地反擊」的報復性交易偏誤；手機落單前逐項勾選確認，確保風險永遠受控
+        </p>
+      </div>
+
+      <!-- Interactive Pre-Trade 5-Rule Checklist -->
+      <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">落單前五條鐵律互動檢查清單（Pre-Trade 5-Rule Checklist）</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">於券商落單前逐項確認並打勾（勾滿 5 項即亮起紀律就緒狀態）</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="checklist-badge" class="text-xs font-mono font-bold px-3 py-1 rounded-md border tint-warning text-[var(--warning)] tabular-nums">未就緒（0 / 5）</span>
+            <button id="checklist-reset" type="button" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] cursor-pointer">重設</button>
+          </div>
+        </div>
+
+        <div id="checklist-items" class="space-y-2.5"></div>
+
+        <!-- Compact Psychological Pitfalls Strip -->
+        <div class="pt-3 border-t border-[var(--card-border)]">
+          <div class="text-xs font-bold text-[var(--muted-foreground)] mb-2">常見行為陷阱提醒（尤其香港時區交易者）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="font-bold text-[var(--error)]">1. FOMO 追高</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">見 +11.75% 急於開盤掃貨，正中四巫日出貨圈套。</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="font-bold text-[var(--error)]">2. 武斷股數錨定</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">先鎖 300 股再硬塞止損，顛倒「以損定量」原則。</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="font-bold text-[var(--error)]">3. 回本執念</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">市場不記得你的歷史盈虧，勿求單一標的翻盤。</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="font-bold text-[var(--error)]">4. 香港睡眠盲區</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">05:00–09:00 及 17:00–22:30 HKT 盤前後 Stop 單不觸發！</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+              <div class="font-bold text-[var(--error)]">5. 高點錨定錯覺</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">對比 $243 覺便宜，但危機股反彈 12% 再跌 20% 屬常態。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Catalyst Calendar -->
+      <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold">2026 年 12 月 – 2027 年 Q1 關鍵催化劑與事件行事曆</h3>
+          <span class="sm:hidden text-xs text-[var(--muted-foreground)]">左右滑動表格 →</span>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>日期／時間點</th>
+                <th>關鍵事件與觀察重點</th>
+                <th>風險等級</th>
+                <th>對應倉位策略</th>
+              </tr>
+            </thead>
+            <tbody id="calendar-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5 Fundamental Red-Line Abort Triggers -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-[var(--error)]">五大基本面「一票否決／無條件清倉」紅線（Fundamental Abort Red Lines）</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">不論當下 P/E 跌至 8× 還是 6×，觸發任一條即時離場</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="p-3.5 rounded-xl border tint-error space-y-1">
+            <div class="font-mono text-xs font-bold text-[var(--error)]">紅線 01｜審計師異動</div>
+            <div class="text-xs sm:text-sm font-bold">PwC 辭任或 10-K 保留意見／逾期</div>
+            <p class="text-xs text-[var(--foreground)]">即刻觸發 SMCI 式機構強制拋售與指數剔除恐慌。</p>
+          </div>
+          <div class="p-3.5 rounded-xl border tint-error space-y-1">
+            <div class="font-mono text-xs font-bold text-[var(--error)]">紅線 02｜帳目造假</div>
+            <div class="text-xs sm:text-sm font-bold">爆發財務數字重編（Restatement）</div>
+            <p class="text-xs text-[var(--foreground)]">推翻 12/9 10-Q「零錯報」底線，估值倍數徹底失靈。</p>
+          </div>
+          <div class="p-3.5 rounded-xl border tint-error space-y-1">
+            <div class="font-mono text-xs font-bold text-[var(--error)]">紅線 03｜刑事／禁令</div>
+            <div class="text-xs sm:text-sm font-bold">DOJ 起訴公司或黃仁勳／SEC 任職禁令</div>
+            <p class="text-xs text-[var(--foreground)]">涉出口管制共謀、作證偽證移送或證券詐欺指控。</p>
+          </div>
+          <div class="p-3.5 rounded-xl border tint-error space-y-1">
+            <div class="font-mono text-xs font-bold text-[var(--error)]">紅線 04｜領袖真空</div>
+            <div class="text-xs sm:text-sm font-bold">黃仁勳二度遭迫離職</div>
+            <p class="text-xs text-[var(--foreground)]">直管約 60 名高管且接班梯隊薄弱，二度去職引發重估崩盤。</p>
+          </div>
+          <div class="p-3.5 rounded-xl border tint-error space-y-1">
+            <div class="font-mono text-xs font-bold text-[var(--error)]">紅線 05｜系統連鎖</div>
+            <div class="text-xs sm:text-sm font-bold">全球出口禁令或 $1,180 億擔保賠付</div>
+            <p class="text-xs text-[var(--foreground)]">大型 Neocloud 違約引爆履約現金外流與雲巨頭砍單雙殺。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. 資料來源與免責聲明 ==================== -->
+    <section id="sec-sources" class="section-anchor space-y-4 pb-8">
+      <div class="border-b border-[var(--border)] pb-3">
+        <h2 class="text-lg sm:text-xl font-bold">七、主要核實資料來源、香港稅務備註與免責聲明</h2>
+      </div>
+
+      <details class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4">
+        <summary class="flex items-center justify-between gap-2 text-sm font-bold">
+          <span>展開查閱主要一手與核實資料來源（5 大類別）</span>
+          <span class="acc-chevron text-xs text-[var(--muted-foreground)]">▼</span>
+        </summary>
+        <ol class="mt-3 pt-3 border-t border-[var(--card-border)] space-y-2 text-xs sm:text-sm list-decimal pl-5 text-[var(--foreground)]">
+          <li><strong>官方 SEC 申報文件</strong>：NVIDIA Corporation Form NT 10-Q（2026/12/04）與延遲版 Q3 FY27 Form 10-Q（2026/12/09 正式申報，SEC EDGAR Accession <code class="font-mono text-xs px-1 py-0.5 rounded bg-[var(--content)]">0001045810-26-000101</code>）。</li>
+          <li><strong>歷史行情與 12/17–18 市場數據</strong>：StockAnalysis（S&amp;P Global Market Intelligence 官方每日 OHLCV 序列）、Forbes、Macrotrends、HeyGotrade（Massive 數據）、Market Chameleon（12/17 盤前／盤後 VWAP 與期權 OI）。</li>
+          <li><strong>期權波動率、偏斜與結構數據</strong>：OptionCharts（12/17 收盤 IV30 56.86%、IV Rank 55.7%、IV 百分位 90.87%、日成交量 585 萬張）、Massive、FlashAlpha、QuantWheel、Barchart、TradingKey、IG UK。</li>
+          <li><strong>華爾街共識與投行研報</strong>：S&amp;P Global / StockAnalysis（65 位分析師共識）、TIKR、BofA、Evercore ISI、Morgan Stanley、UBS、Citi、Baird、StoneX、Melius。</li>
+          <li><strong>12/17–18 突發事件新聞</strong>：美國參議院銀行委員會聽證紀錄、Reuters、Bloomberg（Anthropic $170 億融資報導）、WSJ、CBS News、PBS NewsHour、Washington Post、The Guardian、AP、CNBC、Motley Fool、MLQ.ai、Seeking Alpha 與 Nasdaq（美光 Q1 FY27 業績與盤後走勢）。</li>
+        </ol>
+      </details>
+
+      <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <p>
+          <strong class="text-[var(--foreground)]">股息除息日與香港稅務備註：</strong>NVDA 最新季度股息（$0.25／股）已於 <strong>2026 年 12 月 2 日除息</strong>，現時買入<strong>無法</strong>領取 12 月 23 日派息；下一次除息預計為 2027 年 3 月上中旬。香港居民收取美股股息須繳納 <strong>30% 美國預扣稅</strong>，而美股資本利得稅為 0%。
+        </p>
+        <p>
+          <strong class="text-[var(--foreground)]">免責聲明：</strong>本互動研究頁面之所有數學模型、GBM 首達機率、Black-Scholes 偏斜期權估值與 20,000 次蒙地卡羅模擬均經 Python 獨立校驗，資料基準為 2026 年 12 月 18 日 15:30 HKT（07:30 UTC），僅供量化風控研究與個人決策參考，不構成任何個別證券或衍生工具之買賣要約、招攬或投資建議。期權實盤權利金、買賣價差、保證金要求及手續費請於下單前以券商即時報價為準。
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+  (function() {
+    'use strict';
+
+    // ==================== VERIFIED DATA (Single Source of Truth: nvda_plan_data.json) ====================
+    var ATR14 = 9.64;
+
+    var DAILY_OHLCV = [
+      { date: '12/01', full: '2026-12-01', o: 157.04, h: 159.98, l: 155.57, c: 156.67, v: 233.0, chg: 2.70, note: '12 月初高點與上方供給平台上沿' },
+      { date: '12/02', full: '2026-12-02', o: 153.10, h: 153.43, l: 149.22, c: 151.72, v: 206.4, chg: -3.00, note: '除息日（$0.25 季息，還原 -3.00%）' },
+      { date: '12/03', full: '2026-12-03', o: 146.17, h: 152.33, l: 146.10, c: 150.57, v: 265.5, chg: -0.76, note: '黃仁勳參院公開聽證；$150 供給平台下沿' },
+      { date: '12/04', full: '2026-12-04', o: 140.05, h: 141.18, l: 136.51, c: 138.81, v: 345.8, chg: -7.81, note: '申報 NT 10-Q 延遲財報；跳空 -6.99%' },
+      { date: '12/07', full: '2026-12-07', o: 129.68, h: 132.46, l: 126.54, c: 130.87, v: 330.6, chg: -5.72, note: '二度開盤跳空 -6.58%，跌破趨勢線' },
+      { date: '12/08', full: '2026-12-08', o: 130.77, h: 132.93, l: 128.75, c: 129.86, v: 232.2, chg: -0.77, note: '縮量橫盤，審計師流言干擾' },
+      { date: '12/09', full: '2026-12-09', o: 129.96, h: 134.39, l: 128.76, c: 132.82, v: 274.6, chg: 2.28, note: '正式提交 Q3 10-Q；$134.39 成原 R2 頸線' },
+      { date: '12/10', full: '2026-12-10', o: 130.74, h: 132.89, l: 125.08, c: 125.57, v: 269.2, chg: -5.46, note: '消化內控重大缺陷與眾院情報聽證' },
+      { date: '12/11', full: '2026-12-11', o: 125.35, h: 128.92, l: 123.88, c: 127.53, v: 273.7, chg: 1.56, note: '弱勢反抽' },
+      { date: '12/14', full: '2026-12-14', o: 127.31, h: 129.67, l: 123.54, c: 123.62, v: 213.4, chg: -3.07, note: '收破 11/20 前低；美銀大砍目標價至 $180' },
+      { date: '12/15', full: '2026-12-15', o: 123.14, h: 123.57, l: 119.11, c: 119.22, v: 304.3, chg: -3.56, note: '中國停貨 4 款 GPU；19 個月收盤新低' },
+      { date: '12/16', full: '2026-12-16', o: 121.57, h: 124.44, l: 118.25, c: 123.28, v: 313.0, chg: 3.41, note: '觸及 52 週低點 $118.25 後反轉槌頭' },
+      { date: '12/17', full: '2026-12-17', o: 130.41, h: 138.46, l: 130.35, c: 137.77, v: 384.6, chg: 11.75, note: 'Anthropic $170 億（$17B）＋Lutnick 聽證；爆量 +11.75%' }
+    ];
+
+    var SR_LEVELS = [
+      { type: 'res', zone: 'R4（目標終點牆）', range: '$175.92–$181.60', dist: '+27.7% 至 +31.8%', desc: '50DMA ($175.92) ＋ 50% 黃金回調 ($180.81) ＋ 11/5 跌破口 ($181.60)；建議於 $176–$180 分批止盈' },
+      { type: 'res', zone: 'R3（趨勢反轉牆）', range: '$165.05–$171.50', dist: '+19.8% 至 +24.5%', desc: '38.2% 回調 ($166.05) ＋ 11/23 復職軋空高點 ($171.50，結構性熊市全面反轉關卡)' },
+      { type: 'res', zone: 'R2（Call Wall）', range: '$147.78–$156.67', dist: '+7.3% 至 +13.7%', desc: '23.6% 回調 ($147.78) ＋ 全到期 $150 Call Wall ＋ 12/1–3 供給平台；方案 A1 T3 突破觸發區' },
+      { type: 'res', zone: 'R1（眼前壓力帶）', range: '$139.63–$141.18', dist: '+1.4% 至 +2.5%', desc: '20DMA ($139.63) / 20EMA ($141.14) ＋ 12/4 缺口高點；12/17 最高 $138.46 即遇壓，破位觸發 T2' },
+      { type: 'sup', zone: 'S1（新短線防線）', range: '$130.35–$134.39', dist: '-5.4% 至 -2.5%', desc: '12/17 起漲低點 ($130.35) ＋ $130 73 萬張 OI 樞紐 ＋ 原 R2 頸線 ($134.39)；A1 回踩建倉觀察區' },
+      { type: 'sup', zone: 'S2（週線防線）', range: '$124.50–$126.42', dist: '-9.6% 至 -8.2%', desc: '200 週均線 ($126.42) ＋ Gamma Flip ($124.68) ＋ 11/20 崩盤低點 ($124.50)' },
+      { type: 'sup', zone: 'S3（52 週低點）', range: '$115.21–$118.68', dist: '-16.4% 至 -13.9%', desc: '12/16 52 週低點 ($118.25) ＋ 2025/5 缺口；A1-T1 與 B-S3 牆外止損設於 $116.50' },
+      { type: 'sup', zone: 'S4（Put Wall）', range: '$110.00–$113.01', dist: '-20.2% 至 -18.0%', desc: '全到期 $110 期權 Put Wall ＋ 2025/2 低點 ($113.01)；B-S4 穩健止損設於 $108.50' },
+      { type: 'sup', zone: 'S5（終極堡壘）', range: '$99.53–$104.77', dist: '-27.8% 至 -24.0%', desc: '$100 心理關暨 Jan 15 21.95 萬張 Put OI 巨型堡壘；B-S5 堡壘止損設於 $98.50' }
+    ];
+
+    var STRESS_BASES = {
+      dec17: {
+        entry: 137.77, notional: 41331, stop: 129.44, stopPct: -6.05, atrMult: 0.86, profit: 12669, rr: 5.07,
+        probs: [
+          { iv: '56.9%（12/17 最新 IV30）', s1d: '$4.94', d5: '45.0%', d10: '60.0%', d21: '72.6%', d63: '85.1%', b0: '83.5%', b25: '79.7%', hi: true },
+          { iv: '62.3%（12/16 基準 IV30）', s1d: '$5.41', d5: '49.2%', d10: '63.4%', d21: '75.1%', d63: '86.6%', b0: '83.5%', b25: '80.3%', hi: false },
+          { iv: '80.0%（危機升溫情境）', s1d: '$6.94', d5: '59.8%', d10: '71.7%', d21: '81.1%', d63: '90.2%', b0: '83.5%', b25: '81.6%', hi: false }
+        ],
+        gaps: [
+          { s: '盤中無滑點止損 (-6.05%)', px: 129.44, lps: 8.33, al: -2499, ov: -1, bm: 1.00 },
+          { s: '恐慌盤中滑點 (-$0.50)', px: 128.94, lps: 8.83, al: -2649, ov: 149, bm: 1.06 },
+          { s: '隔夜跳空 -8%（自 $137.77）', px: 126.75, lps: 11.02, al: -3306, ov: 806, bm: 1.32 },
+          { s: '隔夜跳空 -10%（自 $137.77）', px: 123.99, lps: 13.78, al: -4134, ov: 1634, bm: 1.65 },
+          { s: '隔夜跳空 -15%（自 $137.77）', px: 117.10, lps: 20.67, al: -6201, ov: 3701, bm: 2.48 },
+          { s: '隔夜跳空 -20%（自 $137.77）', px: 110.22, lps: 27.55, al: -8265, ov: 5765, bm: 3.31 },
+          { s: '陰跌至 $130.35 後再跳空 -10%', px: 117.31, lps: 20.46, al: -6138, ov: 3638, bm: 2.46 },
+          { s: '陰跌至 $130.35 後再跳空 -15%', px: 110.80, lps: 26.97, al: -8091, ov: 5591, bm: 3.24 },
+          { s: '陰跌至 $130.35 後再跳空 -20%', px: 104.28, lps: 33.49, al: -10047, ov: 7547, bm: 4.02 }
+        ]
+      },
+      dec16: {
+        entry: 123.28, notional: 36984, stop: 114.95, stopPct: -6.76, atrMult: 0.86, profit: 17016, rr: 6.81,
+        probs: [
+          { iv: '56.9%（12/17 最新 IV30）', s1d: '$4.42', d5: '39.6%', d10: '55.6%', d21: '69.3%', d63: '83.3%', b0: '87.2%', b25: '82.7%', hi: false },
+          { iv: '62.3%（12/16 當時 IV30）', s1d: '$4.84', d5: '44.0%', d10: '59.3%', d21: '72.1%', d63: '85.0%', b0: '87.2%', b25: '83.5%', hi: true },
+          { iv: '80.0%（危機升溫情境）', s1d: '$6.21', d5: '55.3%', d10: '68.4%', d21: '78.8%', d63: '89.0%', b0: '87.2%', b25: '85.0%', hi: false }
+        ],
+        gaps: [
+          { s: '盤中無滑點止損 (-6.76%)', px: 114.95, lps: 8.33, al: -2499, ov: -1, bm: 1.00 },
+          { s: '恐慌盤中滑點 (-$0.50)', px: 114.45, lps: 8.83, al: -2649, ov: 149, bm: 1.06 },
+          { s: '隔夜跳空 -8%（自 $123.28）', px: 113.42, lps: 9.86, al: -2958, ov: 458, bm: 1.18 },
+          { s: '隔夜跳空 -10%（自 $123.28）', px: 110.95, lps: 12.33, al: -3699, ov: 1199, bm: 1.48 },
+          { s: '隔夜跳空 -15%（自 $123.28）', px: 104.79, lps: 18.49, al: -5547, ov: 3047, bm: 2.22 },
+          { s: '隔夜跳空 -20%（自 $123.28）', px: 98.62, lps: 24.66, al: -7398, ov: 4898, bm: 2.96 },
+          { s: '陰跌至 $118.25 後再跳空 -10%', px: 106.42, lps: 16.86, al: -5058, ov: 2558, bm: 2.02 },
+          { s: '陰跌至 $118.25 後再跳空 -15%', px: 100.51, lps: 22.77, al: -6831, ov: 4331, bm: 2.73 },
+          { s: '陰跌至 $118.25 後再跳空 -20%', px: 94.60, lps: 28.68, al: -8604, ov: 6104, bm: 3.44 }
+        ]
+      }
+    };
+
+    var PLAN_A1 = {
+      pullback: {
+        desc: '<strong>路徑一（首選 90 / 100 / 110）：</strong>不追 12/17 +11.75% 急升；趁美光盤後回落與四巫日洗盤，等回測 S1（$130.50–$134.50）並守穩 $130.35 建首倉 90 股（T1 抗 -20% 跳空僅 -$2,403 ≤ $2,500），站穩 20DMA 與突破 $150 Call Wall 才逐步加滿 300 股，同步上移止損鎖死 T1 浮盈 +$180。',
+        rows: [
+          { stage: 'T1 回測建倉', trigger: '回測 $130.50–$134.50 守穩 $130.35', add: 90, px: 133.50, cum: 90, avg: 133.50, notl: 12015, stop: 116.50, sNote: '低於 52W 低點 $118.25 外 $1.75', pct: -12.73, atr: 1.76, loss: -1530, prof: 4185, roi: 34.8, rr: 2.74, g15: -1802, g20: -2403, brk: 'T1: -$1,530' },
+          { stage: 'T2 站穩 20DMA', trigger: '放量日線收破 R1 ($139.63–$141.18)', add: 100, px: 142.00, cum: 190, avg: 137.97, notl: 26215, stop: 128.00, sNote: '低於 12/17 低點 $130.35 外 $2.35', pct: -9.86, atr: 1.45, loss: -1895, prof: 7985, roi: 30.5, rr: 4.21, g15: -3282, g20: -4631, brk: 'T1: -$495｜T2: -$1,400' },
+          { stage: 'T3 突破 $150 牆', trigger: '放量日線收破 R2 $150 Call Wall', add: 110, px: 151.00, cum: 300, avg: 142.75, notl: 42825, stop: 135.50, sNote: '高於 12/9 高點 $134.39（鎖 T1 盈）', pct: -10.26, atr: 1.61, loss: -2175, prof: 11175, roi: 26.1, rr: 5.14, g15: -4320, g20: -6585, brk: 'T1: +$180｜T2: -$650｜T3: -$1,705' }
+        ]
+      },
+      breakout: {
+        desc: '<strong>路徑二（無回測突破備案 85 / 95 / 120）：</strong>若四巫日並未回落至 $134 以下，切勿在 $138–$140 阻力前追買，改待放量日線明確收破 20EMA／12/4 缺口（$141.18）後啟動 T1，T1 同樣抗 -20% 跳空（-$2,405 ≤ $2,500），T3 突破供給平台後 T1 鎖利 +$170。',
+        rows: [
+          { stage: 'T1 突破 20DMA', trigger: '放量日線收破 $141.18 (20EMA)', add: 85, px: 141.50, cum: 85, avg: 141.50, notl: 12028, stop: 123.00, sNote: '低於 11/20 低點 $124.50 外 $1.50', pct: -13.07, atr: 1.92, loss: -1573, prof: 3273, roi: 27.2, rr: 2.08, g15: -1804, g20: -2406, brk: 'T1: -$1,573' },
+          { stage: 'T2 突破 $150 牆', trigger: '放量日線收破 R2 $150 Call Wall', add: 95, px: 151.00, cum: 180, avg: 146.51, notl: 26373, stop: 133.00, sNote: '低於 12/9 高點 $134.39 外側', pct: -11.92, atr: 1.87, loss: -2433, prof: 6028, roi: 22.9, rr: 2.48, g15: -3270, g20: -4629, brk: 'T1: -$723｜T2: -$1,710' },
+          { stage: 'T3 突破供給台', trigger: '日線收破 12/1 供給平台 $156.67', add: 120, px: 159.00, cum: 300, avg: 151.51, notl: 45453, stop: 143.50, sNote: '高於 20EMA $141.14（鎖 T1 盈）', pct: -9.75, atr: 1.61, loss: -2403, prof: 8548, roi: 18.8, rr: 3.56, g15: -4908, g20: -7293, brk: 'T1: +$170｜T2: -$713｜T3: -$1,860' }
+        ]
+      },
+      existing: {
+        desc: '<strong>既有 T1 升級指引（給 12/17 前已於 $123.50 建倉 100 股者）：</strong>現坐擁 <strong>+$1,427（+11.6%）</strong>浮盈，且 12/17 收破原 R2（$134.39）已觸發 T2。趁盤後／四巫日回測 <strong>$135.00 加倉 100 股</strong>並即時將統一止損由 $108.50 上調至 <strong>$116.75</strong>（總風險恰好 -$2,500），後續破 $150 再補 T3 至 300 股（達 $180 淨利 +$13,050，R:R 5.44:1）。',
+        rows: [
+          { stage: 'T1 既有持倉', trigger: '12/17 前已建倉（現浮盈 +$1,427）', add: 100, px: 123.50, cum: 100, avg: 123.50, notl: 12350, stop: 108.50, sNote: '原止損（低於 $110 Put Wall）', pct: -12.15, atr: 1.56, loss: -1500, prof: 5650, roi: 45.7, rr: 3.77, g15: -1853, g20: -2470, brk: 'T1: -$1,500' },
+          { stage: 'T2 回測加碼', trigger: '盤後／四巫日回測 $135.00 加倉', add: 100, px: 135.00, cum: 200, avg: 129.25, notl: 25850, stop: 116.75, sNote: '上移至 52W 低點 $118.25 外 $1.50', pct: -13.52, atr: 1.89, loss: -2500, prof: 10150, roi: 39.3, rr: 4.06, g15: -2900, g20: -4250, brk: 'T1: -$675｜T2: -$1,825' },
+          { stage: 'T3 突破 $150 牆', trigger: '放量日線收破 $150 Call Wall', add: 100, px: 151.00, cum: 300, avg: 136.50, notl: 40950, stop: 128.50, sNote: '上移至 12/17 低點外（鎖 T1 +$500）', pct: -14.90, atr: 2.33, loss: -2400, prof: 13050, roi: 31.9, rr: 5.44, g15: -2445, g20: -4710, brk: 'T1: +$500｜T2: -$650｜T3: -$2,250' }
+        ]
+      }
+    };
+
+    var PLAN_B = [
+      { tier: 'B-S1', wall: '低於 12/17 低點 $130.35（$2.35 緩衝）', entry: 137.77, stop: 128.00, pct: -7.09, atr: 1.01, sh: 255, notl: 35131, loss: -2491, prof: 10769, rr: 4.32, s56: 67.8, s62: 70.7, g20: -7026, cls: '' },
+      { tier: 'B-S2', wall: '低於 11/20 低點 $124.50 與 Gamma Flip', entry: 137.77, stop: 123.00, pct: -10.72, atr: 1.53, sh: 169, notl: 23283, loss: -2496, prof: 7137, rr: 2.86, s56: 51.8, s62: 55.8, g20: -4657, cls: '' },
+      { tier: 'B-S3 核心推薦', wall: '低於 12/16 52 週低點 $118.25（$1.75 緩衝）', entry: 137.77, stop: 116.50, pct: -15.44, atr: 2.21, sh: 117, notl: 16119, loss: -2489, prof: 4941, rr: 1.99, s56: 33.4, s62: 38.1, g20: -3224, cls: 'row-highlight' },
+      { tier: 'B-S3 回測入場', wall: '盤後／四巫日回測 $134.50 進場，止損同 $116.50', entry: 134.50, stop: 116.50, pct: -13.38, atr: 1.87, sh: 138, notl: 18561, loss: -2484, prof: 6279, rr: 2.53, s56: 41.0, s62: 45.5, g20: -3712, cls: '' },
+      { tier: 'B-S4 穩健版', wall: '低於 $110 期權 Put Wall（$1.50 緩衝）', entry: 137.77, stop: 108.50, pct: -21.25, atr: 3.04, sh: 85, notl: 11710, loss: -2488, prof: 3590, rr: 1.44, s56: 16.4, s62: 20.7, g20: -2342, cls: 'row-highlight' },
+      { tier: 'B-S5 堡壘級', wall: '低於 $100 巨型 Put 堡壘（21.9 萬張 OI）', entry: 137.77, stop: 98.50, pct: -28.50, atr: 4.07, sh: 63, notl: 8680, loss: -2474, prof: 2660, rr: 1.08, s56: 4.8, s62: 7.3, g20: -1736, cls: '' },
+      { tier: '對照：原始 300 股', wall: '硬壓止損於 $129.44（距 12/17 低點僅 $0.91）', entry: 137.77, stop: 129.44, pct: -6.05, atr: 0.86, sh: 300, notl: 41331, loss: -2499, prof: 12669, rr: 5.07, s56: 72.6, s62: 75.1, g20: -8266, cls: 'row-danger' }
+    ];
+
+    var PLAN_C1 = [
+      { id: 'sep3', label: '2027/09/17 · 3× $155/$180（首選 300 股）', exp: '2027/09/17', dte: 273, iv: '53.0%', c: 3, sh: 300, k1: 155, k2: 180, skew: '50.2% / 48.5%', deb: 7.37, lSkew: -2212, lFlat: -1999, lStr: -2009, buf: 288, prof: 5288, rr: 2.39, be: 162.37, th: -1.57, vg: 93, cash: 39119, intr: 1170, prob: 22.3, hi: true },
+      { id: 'sep2', label: '2027/09/17 · 2× $145/$180（較低打和點）', exp: '2027/09/17', dte: 273, iv: '53.0%', c: 2, sh: 200, k1: 145, k2: 180, skew: '51.8% / 48.5%', deb: 11.62, lSkew: -2323, lFlat: -2029, lStr: -2033, buf: 177, prof: 4677, rr: 2.01, be: 156.62, th: -1.26, vg: 95, cash: 39008, intr: 1167, prob: 22.3, hi: false },
+      { id: 'jun3', label: '2027/06/17 · 3× $155/$180（半年期 300 股）', exp: '2027/06/17¹', dte: 181, iv: '55.0%', c: 3, sh: 300, k1: 155, k2: 180, skew: '52.2% / 50.5%', deb: 6.79, lSkew: -2038, lFlat: -1894, lStr: -1917, buf: 462, prof: 5462, rr: 2.68, be: 161.79, th: -2.97, vg: 87, cash: 39293, intr: 779, prob: 20.0, hi: true },
+      { id: 'jun2', label: '2027/06/17 · 2× $145/$180（半年低打和點）', exp: '2027/06/17¹', dte: 181, iv: '55.0%', c: 2, sh: 200, k1: 145, k2: 180, skew: '53.8% / 50.5%', deb: 10.89, lSkew: -2178, lFlat: -1959, lStr: -1973, buf: 322, prof: 4822, rr: 2.21, be: 155.89, th: -2.40, vg: 87, cash: 39153, intr: 777, prob: 20.0, hi: false },
+      { id: 'mar3', label: '2027/03/19 · 3× $150/$180（短線 Q4 衝刺）', exp: '2027/03/19', dte: 91, iv: '57.0%', c: 3, sh: 300, k1: 150, k2: 180, skew: '55.0% / 52.5%', deb: 7.26, lSkew: -2178, lFlat: -2071, lStr: -2134, buf: 322, prof: 6822, rr: 3.13, be: 157.26, th: -8.86, vg: 70, cash: 39153, intr: 390, prob: 14.6, hi: false },
+      { id: 'mar2', label: '2027/03/19 · 2× $140/$180（短線低打和點）', exp: '2027/03/19', dte: 91, iv: '57.0%', c: 2, sh: 200, k1: 140, k2: 180, skew: '56.6% / 52.5%', deb: 11.50, lSkew: -2301, lFlat: -2143, lStr: -2185, buf: 199, prof: 5699, rr: 2.48, be: 151.50, th: -6.60, vg: 70, cash: 39030, intr: 389, prob: 14.6, hi: false }
+    ];
+
+    var PLAN_C2 = [
+      { s: '2027/01/15 (28d) 保護性賣權 $135P', put: '$7.25', call: '—', net: '$7.25', loss: '-$3,007', prof: '+$10,493', note: '否（僅保 4 週即超標）' },
+      { s: '2027/01/15 (28d) 保護性賣權 $130P', put: '$5.39', call: '—', net: '$5.39', loss: '-$3,947', prof: '+$11,053', note: '否（1.58× 預算）' },
+      { s: '2027/03/19 (91d) 領口策略 $135P/$180C', put: '$13.80', call: '$3.47', net: '$10.33', loss: '-$3,929', prof: '+$9,571', note: '否（1.57× 預算）' },
+      { s: '2027/03/19 (91d) 領口策略 $130P/$180C', put: '$11.86', call: '$3.47', net: '$8.40', loss: '-$4,850', prof: '+$10,150', note: '否（1.94× 預算）' },
+      { s: '2027/06/17 (181d) 保護性賣權 $135P', put: '$18.76', call: '—', net: '$18.76', loss: '-$6,459', prof: '+$7,041', note: '否（2.58× 預算）' },
+      { s: '2027/06/17 (181d) 領口策略 $135P/$180C', put: '$18.76', call: '$7.74', net: '$11.02', loss: '-$4,137', prof: '+$9,363', note: '否（1.65× 預算）' },
+      { s: '2027/09/17 (273d) 領口策略 $135P/$180C', put: '$21.93', call: '$11.16', net: '$10.77', loss: '-$4,063', prof: '+$9,437', note: '否（1.63× 預算）' }
+    ];
+
+    var PLAN_A2 = [
+      { v: 'A2-等額接刀', leg: '100@$137.77 / 100@$130.50 / 100@$124.50', avg: '$130.92', notl: '$39,277', stop: '$122.60', loss: '-$2,497', room: '僅 $1.90 (-1.53% / 0.20× ATR!)', prof: '+$14,723 (5.90:1)', gap: '-$7,530 (3.01×) / -$9,397 (3.76×)' },
+      { v: 'A2-加權接刀', leg: '60@$134.50 / 100@$128.00 / 140@$120.50', avg: '$125.80', notl: '$37,740', stop: '$117.47', loss: '-$2,499', room: '僅 $3.03 (-2.51% / 0.31× ATR!)', prof: '+$16,260 (6.51:1)', gap: '-$7,012 (2.81×) / -$8,820 (3.53×)' }
+    ];
+
+    var TIMELINE = [
+      { dt: '2026/12/17（最新）', tag: '暴漲 +11.75% / 盤後回吐', tone: 'warning', open: true, title: 'Anthropic $170 億貸款傳聞＋Lutnick 聽證＋參院擴大傳喚董事＋美光盤後急挫', body: '彭博爆 Anthropic 洽談高盛／Apollo／Blackstone 約 $170 億融資買 NVDA 晶片，推動正規盤爆量急升至 $137.77。商務部長 Lutnick 力挺黃仁勳並預告 Alice Huang 將遭起訴，但遭司法部打臉；參院銀行委員會隨即宣布要求傳喚 4 名 NVDA 董事（含董事長 Harvey Jones）及法務長於 2027/1/29 前作證，並預告 1 個月內推晶片遠端鎖死新規。盤後美光業績爆表卻回吐 ~6%，拖累 NVDA 回落至 ~$135.37。' },
+      { dt: '2026/12/15–16', tag: '52 週低點 $118.25', tone: 'error', open: true, title: '中國停貨 4 款合規 GPU、紐約州 AG 加入調查與反轉槌頭', body: '路透報導 NVDA 暫停對中國出貨 L20、RTX Pro 5000/6000D 並取消 RTX Pro 5500（原意向訂單逾 300 萬顆、估值逾 $350 億）；紐約州檢察長 Letitia James 加入加州檢察長展開調查；12/16 盤中下探 52 週低點 $118.25 後受川習晚宴晶片言論帶動反彈至 $123.28。' },
+      { dt: '2026/12/04–09', tag: '延遲 10-Q / 內控缺陷', tone: 'error', open: false, title: '延遲提交 Q3 FY27 Form 10-Q，揭露兩項 ICFR 重大缺陷但零財報重編', body: '12/4 提交 NT 10-Q 令股價跳空 -7.81%；12/9 正式申報 Q3 10-Q（Accession 0001045810-26-000101），揭露「高層基調」與「舉報專線」兩項內控重大缺陷、$1,180 億合作夥伴擔保及出口罰款警告，並撤銷過往 5 份內控結論依賴性，但確認財務數字零錯報且 PwC 未辭任。' },
+      { dt: '2026/12/01–10', tag: '國會三場慘烈聽證', tone: 'error', open: false, title: '黃仁勳閉門作證 138 次稱「不記得」，紐約檢方起訴 3 名走私嫌犯', body: '12/1 眾院閉門聽證長達 11–12 小時；12/2 法務長 Tim Teter 證詞被指與黃仁勳矛盾；12/3 參院公開聽證災難性表現；12/8 紐約聯邦檢方起訴 3 名涉轉運 $25 億 GPU 至 Megaspeed 的嫌犯；12/10 眾院情報聽證推出海外 Neocloud 強制 Fleet Intelligence 追蹤。' },
+      { dt: '2026/11/22–23', tag: '暴力軋空 +31.48%', tone: 'primary', open: false, title: '川普與萬斯致電遊說，董事會逆轉復職黃仁勳', body: '川普公開表態黃仁勳「無國安風險」，董事會於 11/22 逆轉決定恢復其 CEO 職位，年薪砍至 $1（至 FY28）並沒收最高 $1.89 億未歸屬股權。11/23 股價暴漲 +31.48% 至 $165.05（盤中 $171.50，量 7.83 億股），惟隨後全數回吐。' },
+      { dt: '2026/11/08–12', tag: 'CEO 辭職 / 單日 -13%', tone: 'error', open: false, title: '婚外情與員工不當關係曝光，黃仁勳辭任、Colette Kress 暫代', body: '董事會獨立調查揭露其與直屬醫療副總裁 Kimberly Powell 等不當關係，以及前高管 Ajay Puri 未申報與前 Super Micro 高層婚姻關係。11/12 宣布辭職當日跳空 -13.08%（量 7.48 億股），11/20 再因 SEC 查帳報導重挫 -14.01%。' },
+      { dt: '2026/10/29', tag: '風暴起點', tone: 'muted', open: false, title: '《紐約時報》揭露黃仁勳與新加坡 Megaspeed 高管 Alice Huang 婚外情', body: 'Megaspeed 兩年採購約 $48 億 NVDA 晶片，關聯方上海世紀利通涉促成約 $75 億採購。美情報界對間諜聯繫意見分歧，新加坡僅予警告及入境禁令，但 10/30 NVDA 跌穿 200 日線，史詩級回撤正式啟動。' }
+    ];
+
+    var BANK_TARGETS = [
+      { bank: 'Evercore ISI', rating: 'Hold', pt: 151, prev: 184 },
+      { bank: 'Baird', rating: 'Neutral', pt: 154, prev: 200 },
+      { bank: 'UBS', rating: 'Buy', pt: 170, prev: 220 },
+      { bank: 'BofA 美銀', rating: 'Buy', pt: 180, prev: 280 },
+      { bank: 'Citi 花旗', rating: 'Buy', pt: 190, prev: 240 },
+      { bank: 'StoneX', rating: 'Buy', pt: 200, prev: 270 },
+      { bank: 'Melius', rating: 'Buy', pt: 210, prev: 220 },
+      { bank: '華爾街 65 家均值', rating: '51B/12H/2S', pt: 232.07, prev: 232.07, isMean: true },
+      { bank: 'Morgan Stanley', rating: 'Overweight', pt: 260, prev: 260 }
+    ];
+
+    var CHECKLIST_RULES = [
+      { id: 'c1', title: '1. 四巫日與美光盤後「不追價冷靜律」', desc: '12/18 美股開盤首 60 分鐘（22:30–23:30 HKT）絕不市價追買；觀察盤後回踩能否守穩 $130.35（S1）或放量收破 $141.18（20EMA）再動作。' },
+      { id: 'c2', title: '2. 單一戰役 $2,500 總預算＋72 小時冷靜期', desc: '確認 $2,500 為整場戰役總虧損上限，而非「每次試錯額度」。若 T1 掃損（-$1,530），強制冷靜 72 小時且剩餘預算嚴控於 $970 內。' },
+      { id: 'c3', title: '3. 單向止損棘輪＋OCO 條件單先行掛妥', desc: '進場同時寫死牆外止損價（$116.50／$108.50），止損價永遠只准上移鎖利、絕不下移或撤銷，杜絕「波段變長套」。' },
+      { id: 'c4', title: '4. 嚴禁無條件向下攤平（淘汰方案 A2）', desc: '絕不因「跌得更平」而加倉第 2、3 注；唯有確認右側站破 20DMA／$150 Call Wall 方准依方案 A1 加碼。' },
+      { id: 'c5', title: '5. 重大二元事件前「≤100–125 股未對沖上限」', desc: '1 月底參院董事聽證會及 2 月底 Q4 財報＋PwC FY27 10-K 簽字日前，若持 190–300 股正股，必主動減倉至 ≤100–125 股或切換方案 C1 價差。' }
+    ];
+
+    var CALENDAR = [
+      { dt: '2026/12/18（今日）', ev: '美股四巫日（$130 屯 73 萬張 OI）＋消化美光盤後 -6%＋密大消費信心', sev: '高洗盤', cls: 'tint-warning text-[var(--warning)]', act: '開盤首小時不追高；觀察 $130.35 支撐決定 A1 回測建倉' },
+      { dt: '2026/12/21–31', ev: '年底稅損賣壓＋12/24 提早收市＋商務部「晶片遠端鎖死」新規草案', sev: '雙向震盪', cls: 'tint-muted text-[var(--foreground)]', act: '耐心等待右側確認信號，切忌在無量市追價' },
+      { dt: '2027/01/05–09', ev: 'CES 2027（拉斯維加斯）——黃仁勳復職後首場大型科技主題演講', sev: '中性偏多', cls: 'tint-success text-[var(--success)]', act: '觀察機構情緒修復與 AI 開源／合規新敘事' },
+      { dt: '2027/01/10', ev: '美中貿易休戰協議到期（貿易代表 Greer 傾向短期附條件續簽）', sev: '政策風險', cls: 'tint-warning text-[var(--warning)]', act: '嚴控隔夜未對沖倉位，提防出口管制意外消息' },
+      { dt: '2027/01/29 前', ev: '參議院銀行委員會擴大公開聽證（傳喚 4 名 NVDA 董事、法務長及 BIS 局長）', sev: '高政治風險', cls: 'tint-error text-[var(--error)]', act: '提防聽證披露新內幕或推動關聯企業制裁法案，嚴控倉位' },
+      { dt: '2027/02 下旬', ev: 'Q4 FY27 財報（估營收 $1,308–$1,314 億）＋PwC FY27 10-K 審計簽字', sev: '終極二元事件', cls: 'tint-error text-[var(--error)]', act: '正股務必減倉至 ≤100–125 股，或改用方案 C1 價差跨越！' },
+      { dt: '2027/03/15–18', ev: 'GTC 2027（聖荷西）——Vera Rubin／Rubin Ultra 商轉與雲巨頭訂單驗證', sev: '基本面強催化', cls: 'tint-success text-[var(--success)]', act: '若 10-K 順利無保留過關，有望驅動估值邁向 $175–$180' }
+    ];
+
+    // ==================== UTILITIES ====================
+    function fmtUsd(v, showSign) {
+      var abs = Math.abs(v);
+      var str = '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      if (v < 0) return '-' + str;
+      if (showSign && v > 0) return '+' + str;
+      return str;
+    }
+    function fmtPrice(v) {
+      return '$' + Number(v).toFixed(2);
+    }
+    function svgEl(tag, attrs, text) {
+      var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function(k) { el.setAttribute(k, String(attrs[k])); });
+      }
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+    function showTooltip(tipEl, containerEl, clientX, clientY, html) {
+      tipEl.innerHTML = html;
+      tipEl.style.opacity = '1';
+      var rect = containerEl.getBoundingClientRect();
+      var tipW = tipEl.offsetWidth || 210;
+      var tipH = tipEl.offsetHeight || 90;
+      var left = clientX - rect.left + 12;
+      var top = clientY - rect.top - tipH - 10;
+      if (left + tipW > rect.width - 6) left = Math.max(6, clientX - rect.left - tipW - 12);
+      if (top < 6) top = clientY - rect.top + 14;
+      tipEl.style.left = left + 'px';
+      tipEl.style.top = top + 'px';
+    }
+    function hideTooltip(tipEl) {
+      tipEl.style.opacity = '0';
+    }
+
+    // ==================== READING PROGRESS & NAV OBSERVER ====================
+    var progressBar = document.getElementById('read-progress');
+    window.addEventListener('scroll', function() {
+      var docH = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      if (progressBar) progressBar.style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-pill'));
+    var sections = navLinks.map(function(a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    if ('IntersectionObserver' in window && sections.length) {
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(en) {
+          if (en.isIntersecting) {
+            var id = '#' + en.target.id;
+            navLinks.forEach(function(a) {
+              var active = a.getAttribute('href') === id;
+              a.classList.toggle('active', active);
+              if (active && a.scrollIntoView) {
+                a.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+              }
+            });
+          }
+        });
+      }, { rootMargin: '-25% 0px -65% 0px' });
+      sections.forEach(function(s) { io.observe(s); });
+    }
+
+    // ==================== 2. LIVE RISK & GAP CALCULATOR ====================
+    var inpEntry = document.getElementById('calc-entry');
+    var inpLoss = document.getElementById('calc-loss');
+    var inpTarget = document.getElementById('calc-target');
+    var inpShares = document.getElementById('calc-shares');
+    var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.preset-btn'));
+
+    function updateCalculator() {
+      var entry = parseFloat(inpEntry.value);
+      var maxLoss = parseFloat(inpLoss.value);
+      var target = parseFloat(inpTarget.value);
+      var shares = parseInt(inpShares.value, 10);
+
+      document.getElementById('val-entry').textContent = fmtPrice(entry);
+      document.getElementById('val-loss').textContent = fmtUsd(maxLoss);
+      document.getElementById('val-target').textContent = fmtPrice(target);
+      document.getElementById('val-shares').textContent = shares + ' 股';
+
+      var notional = entry * shares;
+      var riskPerSh = maxLoss / shares;
+      var stopPx = entry - riskPerSh;
+      var riskPct = (riskPerSh / entry) * 100;
+      var atrMult = riskPerSh / ATR14;
+      var profit = (target - entry) * shares;
+      var rr = profit / maxLoss;
+
+      document.getElementById('out-notional').textContent = fmtUsd(notional);
+      document.getElementById('out-shares-note').textContent = shares + ' 股 × ' + fmtPrice(entry);
+      document.getElementById('out-stop').textContent = fmtPrice(stopPx);
+      document.getElementById('out-risk-sh').textContent = '-' + fmtPrice(riskPerSh) + ' (-' + riskPct.toFixed(2) + '%)';
+
+      var atrEl = document.getElementById('out-atr');
+      var atrBadge = document.getElementById('out-atr-badge');
+      atrEl.textContent = atrMult.toFixed(2) + '× ATR';
+      if (atrMult < 1.0) {
+        atrEl.className = 'text-base font-bold tabular-nums text-[var(--error)] mt-0.5';
+        atrBadge.className = 'text-xs font-semibold text-[var(--error)]';
+        atrBadge.textContent = '極高掃損風險（<1× ATR）';
+      } else if (atrMult < 1.5) {
+        atrEl.className = 'text-base font-bold tabular-nums text-[var(--warning)] mt-0.5';
+        atrBadge.className = 'text-xs font-semibold text-[var(--warning)]';
+        atrBadge.textContent = '緩衝偏緊（1.0–1.5×）';
+      } else {
+        atrEl.className = 'text-base font-bold tabular-nums text-[var(--success)] mt-0.5';
+        atrBadge.className = 'text-xs font-semibold text-[var(--success)]';
+        atrBadge.textContent = '呼吸空間合理（≥1.5×）';
+      }
+
+      var profEl = document.getElementById('out-profit');
+      profEl.textContent = fmtUsd(profit, true);
+      profEl.className = 'text-base font-bold tabular-nums mt-0.5 ' + (profit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]');
+      document.getElementById('out-rr').textContent = 'R:R ' + (rr > 0 ? rr.toFixed(2) : '0.00') + ' : 1';
+
+      // Optimal shares for structural stops
+      function optText(stopWall) {
+        if (entry <= stopWall + 0.5) return '低於止損牆';
+        return Math.floor(maxLoss / (entry - stopWall)) + ' 股';
+      }
+      document.getElementById('opt-116').textContent = optText(116.50);
+      document.getElementById('opt-108').textContent = optText(108.50);
+      document.getElementById('opt-98').textContent = optText(98.50);
+
+      // Render Gap-Down Stress Bar Chart
+      var svg = document.getElementById('calc-gap-svg');
+      var tip = document.getElementById('calc-gap-tooltip');
+      var wrap = svg.parentElement;
+      svg.innerHTML = '';
+
+      var scenarios = [
+        { label: '預設硬止損', pct: riskPct, exec: stopPx, loss: maxLoss },
+        { label: '隔夜跳空 -8%', pct: 8, exec: entry * 0.92, loss: shares * entry * 0.08 },
+        { label: '隔夜跳空 -10%', pct: 10, exec: entry * 0.90, loss: shares * entry * 0.10 },
+        { label: '隔夜跳空 -15%', pct: 15, exec: entry * 0.85, loss: shares * entry * 0.15 },
+        { label: '隔夜跳空 -20%', pct: 20, exec: entry * 0.80, loss: shares * entry * 0.20 }
+      ];
+
+      var loss20 = scenarios[4].loss;
+      var mult20 = loss20 / maxLoss;
+      var tagEl = document.getElementById('gap-alert-tag');
+      tagEl.textContent = '-20% 跳空實損 ' + fmtUsd(-loss20) + '（' + mult20.toFixed(2) + '× 預算）';
+      tagEl.className = 'text-xs font-mono font-semibold tabular-nums ' + (mult20 > 1.02 ? 'text-[var(--error)]' : 'text-[var(--success)]');
+
+      var padL = 104, padR = 128, padT = 18, padB = 28;
+      var W = 600, H = 220;
+      var plotW = W - padL - padR;
+      var plotH = H - padT - padB;
+      var maxVal = Math.max(maxLoss * 1.25, loss20 * 1.08);
+      function xOf(v) { return padL + (v / maxVal) * plotW; }
+
+      // Grid lines
+      [0, 0.25, 0.5, 0.75, 1].forEach(function(f) {
+        var val = maxVal * f;
+        var x = xOf(val);
+        svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: padT + plotH, stroke: 'var(--card-border)', 'stroke-width': 1 }));
+        svg.appendChild(svgEl('text', { x: x, y: H - 8, 'text-anchor': 'middle', fill: 'var(--muted-foreground)', 'font-size': 11, class: 'tabular-nums' }, '$' + Math.round(val / 100) * 100));
+      });
+
+      // Bars
+      var rowH = plotH / scenarios.length;
+      scenarios.forEach(function(sc, i) {
+        var y = padT + i * rowH + 6;
+        var bh = rowH - 12;
+        var bw = Math.max(2, xOf(sc.loss) - padL);
+        var over = sc.loss > maxLoss + 1;
+        var fill = i === 0 ? 'var(--chart-1)' : (over ? 'var(--chart-6)' : 'var(--chart-4)');
+
+        var g = svgEl('g', { style: 'cursor:pointer;' });
+        g.appendChild(svgEl('text', { x: padL - 8, y: y + bh / 2 + 4, 'text-anchor': 'end', fill: 'var(--foreground)', 'font-size': 11.5, 'font-weight': i === 4 ? '700' : '500' }, sc.label));
+        g.appendChild(svgEl('rect', { x: padL, y: y, width: bw, height: bh, rx: 4, fill: fill, opacity: over ? 0.88 : 0.82 }));
+        g.appendChild(svgEl('text', { x: padL + bw + 6, y: y + bh / 2 + 4, fill: over ? 'var(--error)' : 'var(--foreground)', 'font-size': 11.5, 'font-weight': '700', class: 'tabular-nums' }, fmtUsd(-sc.loss) + ' (' + (sc.loss / maxLoss).toFixed(2) + '×)'));
+
+        var hit = svgEl('rect', { x: 0, y: y - 3, width: W, height: bh + 6, fill: 'transparent' });
+        var html = '<div class="font-bold mb-1">' + sc.label + '</div>'
+          + '<div>成交價：<span class="font-mono font-semibold">' + fmtPrice(sc.exec) + '</span></div>'
+          + '<div>實際虧損：<span class="font-mono font-bold text-[var(--error)]">' + fmtUsd(-sc.loss) + '</span></div>'
+          + '<div>相對預算：<span class="font-mono font-semibold">' + (sc.loss / maxLoss).toFixed(2) + '×（' + (sc.loss > maxLoss ? '超標 +' + fmtUsd(sc.loss - maxLoss) : '預算內') + '）</span></div>';
+        hit.addEventListener('mousemove', function(e) { showTooltip(tip, wrap, e.clientX, e.clientY, html); });
+        hit.addEventListener('click', function(e) { showTooltip(tip, wrap, e.clientX, e.clientY, html); });
+        hit.addEventListener('mouseleave', function() { hideTooltip(tip); });
+        g.appendChild(hit);
+        svg.appendChild(g);
+      });
+
+      // Red budget line
+      var bx = xOf(maxLoss);
+      svg.appendChild(svgEl('line', { x1: bx, y1: padT - 4, x2: bx, y2: padT + plotH + 2, stroke: 'var(--error)', 'stroke-width': 2, 'stroke-dasharray': '4,3' }));
+      svg.appendChild(svgEl('text', { x: bx, y: padT - 6, 'text-anchor': 'middle', fill: 'var(--error)', 'font-size': 11, 'font-weight': '700' }, '止損預算 ' + fmtUsd(maxLoss)));
+    }
+
+    [inpEntry, inpLoss, inpTarget, inpShares].forEach(function(el) {
+      el.addEventListener('input', function() {
+        presetBtns.forEach(function(b) {
+          b.classList.toggle('active', Math.abs(parseFloat(b.dataset.entry) - parseFloat(inpEntry.value)) < 0.005);
+        });
+        updateCalculator();
+      });
+    });
+
+    presetBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        inpEntry.value = btn.dataset.entry;
+        presetBtns.forEach(function(b) { b.classList.toggle('active', b === btn); });
+        updateCalculator();
+      });
+    });
+    updateCalculator();
+
+    // ==================== 2B. STRESS TABLE TOGGLE (DEC 17 vs DEC 16) ====================
+    function renderStressTables(key) {
+      var d = STRESS_BASES[key];
+      document.getElementById('stress-summary-strip').innerHTML =
+        '<div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">300 股投入本金</div><div class="text-sm font-bold tabular-nums mt-0.5">' + fmtUsd(d.notional) + '</div></div>'
+        + '<div class="p-3 rounded-lg border tint-error"><div class="text-[var(--muted-foreground)]">強制止損位（-$8.33）</div><div class="text-sm font-bold tabular-nums text-[var(--error)] mt-0.5">' + fmtPrice(d.stop) + '（' + d.stopPct.toFixed(2) + '%）</div></div>'
+        + '<div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">$180 潛在獲利</div><div class="text-sm font-bold tabular-nums text-[var(--success)] mt-0.5">' + fmtUsd(d.profit, true) + '（R:R ' + d.rr.toFixed(2) + ':1）</div></div>'
+        + '<div class="p-3 rounded-lg border tint-error"><div class="text-[var(--muted-foreground)]">隔夜 -20% 實損</div><div class="text-sm font-bold tabular-nums text-[var(--error)] mt-0.5">' + fmtUsd(d.gaps[5].al) + '（' + d.gaps[5].bm.toFixed(2) + '×）</div></div>';
+
+      document.getElementById('stress-prob-tbody').innerHTML = d.probs.map(function(r) {
+        return '<tr class="' + (r.hi ? 'row-highlight' : '') + '">'
+          + '<td class="font-semibold">' + r.iv + '</td>'
+          + '<td>' + r.s1d + '</td>'
+          + '<td>' + r.d5 + '</td>'
+          + '<td>' + r.d10 + '</td>'
+          + '<td class="font-bold text-[var(--error)]">' + r.d21 + '</td>'
+          + '<td class="font-bold text-[var(--error)]">' + r.d63 + '</td>'
+          + '<td class="font-semibold">' + r.b0 + '</td>'
+          + '<td>' + r.b25 + '</td>'
+          + '</tr>';
+      }).join('');
+
+      document.getElementById('stress-gap-tbody').innerHTML = d.gaps.map(function(g, idx) {
+        var danger = g.bm >= 1.5;
+        return '<tr class="' + (idx === 5 || idx === 8 ? 'row-danger' : '') + '">'
+          + '<td class="' + (danger ? 'font-semibold' : '') + '">' + g.s + '</td>'
+          + '<td>' + fmtPrice(g.px) + '</td>'
+          + '<td>-' + fmtPrice(g.lps) + '</td>'
+          + '<td class="font-bold ' + (danger ? 'text-[var(--error)]' : '') + '">' + fmtUsd(g.al) + '</td>'
+          + '<td>' + (g.ov > 0 ? '+' + fmtUsd(g.ov) : '$0') + '</td>'
+          + '<td class="font-bold ' + (danger ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]') + '">' + g.bm.toFixed(2) + '×</td>'
+          + '</tr>';
+      }).join('');
+    }
+
+    var stressToggles = Array.prototype.slice.call(document.querySelectorAll('.stress-toggle'));
+    stressToggles.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        stressToggles.forEach(function(b) { b.classList.toggle('active', b === btn); });
+        renderStressTables(btn.dataset.base);
+      });
+    });
+    renderStressTables('dec17');
+
+    // ==================== 3. PRICE + VOLUME + S&R SVG CHART ====================
+    var currentChartMode = 'full';
+    function renderPriceChart(mode) {
+      currentChartMode = mode;
+      var svg = document.getElementById('price-chart-svg');
+      var tip = document.getElementById('price-chart-tooltip');
+      var wrap = svg.parentElement;
+      svg.innerHTML = '';
+
+      var W = 880, H = 420;
+      var padL = 54, padR = 172, padT = 18, priceH = 278, volTop = 314, volH = 74;
+      var plotW = W - padL - padR;
+
+      var yMin = mode === 'full' ? 95 : 115;
+      var yMax = mode === 'full' ? 186 : 164;
+      function yP(p) { return padT + ((yMax - p) / (yMax - yMin)) * priceH; }
+      function yV(v) { return volTop + volH - (v / 420) * volH; }
+
+      // Grid Y
+      var step = mode === 'full' ? 15 : 10;
+      for (var p = Math.ceil(yMin / step) * step; p <= yMax; p += step) {
+        var gy = yP(p);
+        svg.appendChild(svgEl('line', { x1: padL, y1: gy, x2: padL + plotW, y2: gy, stroke: 'var(--card-border)', 'stroke-width': 1 }));
+        svg.appendChild(svgEl('text', { x: padL - 8, y: gy + 4, 'text-anchor': 'end', fill: 'var(--muted-foreground)', 'font-size': 11, class: 'tabular-nums' }, '$' + p));
+      }
+
+      // S&R Zones
+      var zones = [
+        { p1: 175.92, p2: 181.60, label: 'R4 $180 三重牆', color: 'var(--warning)', dash: '4,3', line: 180 },
+        { p1: 147.78, p2: 156.67, label: 'R2 $150 Call Wall', color: 'var(--warning)', dash: '4,3', line: 150 },
+        { p1: 139.63, p2: 141.18, label: 'R1 $139.63 20DMA', color: 'var(--chart-5)', dash: '3,2', line: 139.63 },
+        { p1: 130.35, p2: 130.35, label: 'S1 $130.35 (73萬OI)', color: 'var(--chart-1)', dash: '4,2', line: 130.35 },
+        { p1: 118.25, p2: 118.25, label: 'S3 $118.25 52W低', color: 'var(--chart-2)', dash: '4,2', line: 118.25 },
+        { p1: 110.00, p2: 110.00, label: 'S4 $110 Put Wall', color: 'var(--chart-4)', dash: '3,3', line: 110.00 },
+        { p1: 100.00, p2: 100.00, label: 'S5 $100 Put堡壘', color: 'var(--chart-4)', dash: '3,3', line: 100.00 }
+      ];
+
+      zones.forEach(function(z) {
+        if (z.line < yMin || z.line > yMax) return;
+        if (z.p2 > z.p1) {
+          var yTop = yP(Math.min(yMax, z.p2));
+          var yBot = yP(Math.max(yMin, z.p1));
+          svg.appendChild(svgEl('rect', { x: padL, y: yTop, width: plotW, height: Math.max(2, yBot - yTop), fill: z.color, opacity: 0.10 }));
+        }
+        var ly = yP(z.line);
+        svg.appendChild(svgEl('line', { x1: padL, y1: ly, x2: padL + plotW, y2: ly, stroke: z.color, 'stroke-width': 1.2, 'stroke-dasharray': z.dash, opacity: 0.85 }));
+        svg.appendChild(svgEl('text', { x: padL + plotW + 6, y: ly + 3.5, fill: z.color, 'font-size': 10.5, 'font-weight': '600' }, z.label));
+      });
+
+      // Volume baseline + 30D avg 351M
+      svg.appendChild(svgEl('line', { x1: padL, y1: volTop + volH, x2: padL + plotW, y2: volTop + volH, stroke: 'var(--border)', 'stroke-width': 1 }));
+      var yAvgV = yV(351.0);
+      svg.appendChild(svgEl('line', { x1: padL, y1: yAvgV, x2: padL + plotW, y2: yAvgV, stroke: 'var(--muted-foreground)', 'stroke-width': 1, 'stroke-dasharray': '3,3', opacity: 0.7 }));
+      svg.appendChild(svgEl('text', { x: padL + plotW + 6, y: yAvgV + 3.5, fill: 'var(--muted-foreground)', 'font-size': 10.5 }, '30D均量 351M'));
+      svg.appendChild(svgEl('text', { x: padL - 8, y: volTop + 10, 'text-anchor': 'end', fill: 'var(--muted-foreground)', 'font-size': 10.5 }, '量(M)'));
+
+      // Candles + Volume bars
+      var n = DAILY_OHLCV.length;
+      var slot = plotW / n;
+      var bodyW = Math.min(26, slot * 0.56);
+
+      DAILY_OHLCV.forEach(function(d, i) {
+        var cx = padL + slot * (i + 0.5);
+        var isUp = d.c >= d.o;
+        var col = isUp ? 'var(--success)' : 'var(--error)';
+
+        // Wick
+        svg.appendChild(svgEl('line', { x1: cx, y1: yP(d.h), x2: cx, y2: yP(d.l), stroke: col, 'stroke-width': 1.8 }));
+        // Body
+        var yOpen = yP(d.o), yClose = yP(d.c);
+        var by = Math.min(yOpen, yClose);
+        var bh = Math.max(2.5, Math.abs(yClose - yOpen));
+        svg.appendChild(svgEl('rect', { x: cx - bodyW / 2, y: by, width: bodyW, height: bh, rx: 1.5, fill: col, opacity: i === n - 1 ? 1 : 0.88 }));
+
+        // Volume bar
+        var vy = yV(d.v);
+        svg.appendChild(svgEl('rect', { x: cx - bodyW / 2, y: vy, width: bodyW, height: volTop + volH - vy, rx: 1, fill: col, opacity: 0.45 }));
+
+        // X date label
+        svg.appendChild(svgEl('text', { x: cx, y: H - 10, 'text-anchor': 'middle', fill: i === n - 1 ? 'var(--foreground)' : 'var(--muted-foreground)', 'font-size': 11, 'font-weight': i === n - 1 ? '700' : '400', class: 'tabular-nums' }, d.date));
+
+        // Interactive hover/tap strip
+        var hit = svgEl('rect', { x: cx - slot / 2, y: padT, width: slot, height: volTop + volH - padT, fill: 'transparent', style: 'cursor:pointer;' });
+        var chgColor = d.chg >= 0 ? 'var(--success)' : 'var(--error)';
+        var html = '<div class="font-bold font-mono mb-1">' + d.full + ' <span style="color:' + chgColor + ';">(' + (d.chg >= 0 ? '+' : '') + d.chg.toFixed(2) + '%)</span></div>'
+          + '<div class="grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-[11px]">'
+          + '<span>開：' + fmtPrice(d.o) + '</span><span>高：' + fmtPrice(d.h) + '</span>'
+          + '<span>低：' + fmtPrice(d.l) + '</span><span>收：<strong>' + fmtPrice(d.c) + '</strong></span>'
+          + '</div>'
+          + '<div class="mt-1 font-mono text-[11px]">成交量：<strong>' + d.v.toFixed(1) + 'M 股</strong></div>'
+          + '<div class="mt-1 text-[11px] text-[var(--muted-foreground)]">' + d.note + '</div>';
+        hit.addEventListener('mousemove', function(e) { showTooltip(tip, wrap, e.clientX, e.clientY, html); });
+        hit.addEventListener('click', function(e) { showTooltip(tip, wrap, e.clientX, e.clientY, html); });
+        hit.addEventListener('mouseleave', function() { hideTooltip(tip); });
+        svg.appendChild(hit);
+      });
+    }
+
+    var chartModeBtns = Array.prototype.slice.call(document.querySelectorAll('.chart-mode-btn'));
+    chartModeBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        chartModeBtns.forEach(function(b) { b.classList.toggle('active', b === btn); });
+        renderPriceChart(btn.dataset.mode);
+      });
+    });
+    renderPriceChart('full');
+
+    // S&R Filter Table
+    function renderSrTable(filter) {
+      var list = SR_LEVELS.filter(function(r) { return filter === 'all' || r.type === filter; });
+      document.getElementById('sr-tbody').innerHTML = list.map(function(r) {
+        var badge = r.type === 'res' ? 'text-[var(--warning)]' : 'text-[var(--primary)]';
+        return '<tr>'
+          + '<td class="font-bold whitespace-nowrap ' + badge + '">' + r.zone + '</td>'
+          + '<td class="font-mono font-semibold whitespace-nowrap">' + r.range + '</td>'
+          + '<td class="font-mono whitespace-nowrap ' + (r.type === 'res' ? 'text-[var(--success)]' : 'text-[var(--error)]') + '">' + r.dist + '</td>'
+          + '<td>' + r.desc + '</td>'
+          + '</tr>';
+      }).join('');
+    }
+    var srBtns = Array.prototype.slice.call(document.querySelectorAll('.sr-filter-btn'));
+    srBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        srBtns.forEach(function(b) { b.classList.toggle('active', b === btn); });
+        renderSrTable(btn.dataset.sr);
+      });
+    });
+    renderSrTable('all');
+
+    // ==================== 4. PLAN TABS & SUB-COMPONENTS ====================
+    var planTabs = Array.prototype.slice.call(document.querySelectorAll('.plan-tab'));
+    var planPanels = {
+      a1: document.getElementById('panel-a1'),
+      b: document.getElementById('panel-b'),
+      c1: document.getElementById('panel-c1'),
+      a2: document.getElementById('panel-a2')
+    };
+    planTabs.forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        var key = tab.dataset.plan;
+        planTabs.forEach(function(t) {
+          var active = t === tab;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        Object.keys(planPanels).forEach(function(k) {
+          planPanels[k].classList.toggle('hidden', k !== key);
+        });
+      });
+    });
+
+    // Plan A1 Renderer + Ratchet SVG
+    function renderPlanA1(variant) {
+      var data = PLAN_A1[variant];
+      document.getElementById('a1-sub-desc').innerHTML = data.desc;
+      document.getElementById('a1-existing-alert').classList.toggle('hidden', variant !== 'existing');
+
+      document.getElementById('a1-tbody').innerHTML = data.rows.map(function(r, idx) {
+        return '<tr class="' + (idx === 2 ? 'row-highlight' : '') + '">'
+          + '<td class="font-semibold">' + r.stage + '<div class="text-xs font-normal text-[var(--muted-foreground)]">' + r.trigger + '</div></td>'
+          + '<td class="font-mono whitespace-nowrap">+' + r.add + ' @ ' + fmtPrice(r.px) + '</td>'
+          + '<td class="font-mono font-semibold whitespace-nowrap">' + r.cum + ' @ ' + fmtPrice(r.avg) + '</td>'
+          + '<td class="font-mono">' + fmtUsd(r.notl) + '</td>'
+          + '<td class="font-mono font-bold text-[var(--error)]">' + fmtPrice(r.stop) + '<div class="text-xs font-normal text-[var(--muted-foreground)] font-sans">' + r.sNote + '</div></td>'
+          + '<td class="font-mono whitespace-nowrap">' + r.pct.toFixed(1) + '%<div class="text-xs text-[var(--primary)] font-semibold">' + r.atr.toFixed(2) + '× ATR</div></td>'
+          + '<td class="font-mono font-bold text-[var(--success)]">' + fmtUsd(r.loss) + '<div class="text-xs font-normal text-[var(--muted-foreground)] font-sans">' + r.brk + '</div></td>'
+          + '<td class="font-mono font-semibold text-[var(--success)]">' + fmtUsd(r.prof, true) + '<div class="text-xs text-[var(--muted-foreground)]">' + r.rr.toFixed(2) + ' : 1 (+' + r.roi + '%)</div></td>'
+          + '<td class="font-mono whitespace-nowrap">' + fmtUsd(r.g15) + ' / <strong class="' + (Math.abs(r.g20) <= 2500 ? 'text-[var(--success)]' : 'text-[var(--warning)]') + '">' + fmtUsd(r.g20) + '</strong></td>'
+          + '</tr>';
+      }).join('');
+
+      // SVG Step-Up Stop-Ratchet Chart
+      var svg = document.getElementById('a1-ratchet-svg');
+      var tip = document.getElementById('a1-ratchet-tooltip');
+      var wrap = svg.parentElement;
+      svg.innerHTML = '';
+
+      var W = 760, H = 250;
+      var padL = 56, padR = 30, padT = 24, padB = 34;
+      var plotW = W - padL - padR, plotH = H - padT - padB;
+      var yMin = 102, yMax = 186;
+      function yP(p) { return padT + ((yMax - p) / (yMax - yMin)) * plotH; }
+
+      [110, 125, 140, 155, 170, 180].forEach(function(p) {
+        var gy = yP(p);
+        svg.appendChild(svgEl('line', { x1: padL, y1: gy, x2: padL + plotW, y2: gy, stroke: p === 180 ? 'var(--success)' : 'var(--card-border)', 'stroke-width': p === 180 ? 1.5 : 1, 'stroke-dasharray': p === 180 ? '4,3' : '' }));
+        svg.appendChild(svgEl('text', { x: padL - 8, y: gy + 4, 'text-anchor': 'end', fill: p === 180 ? 'var(--success)' : 'var(--muted-foreground)', 'font-size': 11, 'font-weight': p === 180 ? '700' : '400' }, '$' + p));
+      });
+      svg.appendChild(svgEl('text', { x: padL + plotW - 4, y: yP(180) - 5, 'text-anchor': 'end', fill: 'var(--success)', 'font-size': 11, 'font-weight': '700' }, '目標價 $180.00'));
+
+      var xs = [padL + plotW * 0.18, padL + plotW * 0.50, padL + plotW * 0.82];
+      var rows = data.rows;
+
+      // Connect Blended Cost & Unified Stop lines
+      var avgPath = 'M' + xs[0] + ',' + yP(rows[0].avg) + ' L' + xs[1] + ',' + yP(rows[1].avg) + ' L' + xs[2] + ',' + yP(rows[2].avg);
+      var stopPath = 'M' + xs[0] + ',' + yP(rows[0].stop) + ' L' + xs[1] + ',' + yP(rows[1].stop) + ' L' + xs[2] + ',' + yP(rows[2].stop);
+      svg.appendChild(svgEl('path', { d: avgPath, fill: 'none', stroke: 'var(--chart-5)', 'stroke-width': 2.5 }));
+      svg.appendChild(svgEl('path', { d: stopPath, fill: 'none', stroke: 'var(--chart-6)', 'stroke-width': 2.5, 'stroke-dasharray': '5,3' }));
+
+      rows.forEach(function(r, i) {
+        var x = xs[i];
+        var yAvg = yP(r.avg), ySt = yP(r.stop), yPx = yP(r.px);
+
+        // Risk cushion band
+        svg.appendChild(svgEl('rect', { x: x - 26, y: yAvg, width: 52, height: Math.max(4, ySt - yAvg), rx: 4, fill: 'var(--error)', opacity: 0.14 }));
+        // Entry dot
+        svg.appendChild(svgEl('circle', { cx: x, cy: yPx, r: 5.5, fill: 'var(--chart-1)', stroke: 'var(--card)', 'stroke-width': 1.5 }));
+        svg.appendChild(svgEl('text', { x: x, y: yPx - 10, 'text-anchor': 'middle', fill: 'var(--chart-1)', 'font-size': 11, 'font-weight': '700' }, '買 ' + fmtPrice(r.px)));
+        // Avg dot
+        svg.appendChild(svgEl('circle', { cx: x, cy: yAvg, r: 4, fill: 'var(--chart-5)' }));
+        svg.appendChild(svgEl('text', { x: x + 30, y: yAvg + 4, fill: 'var(--chart-5)', 'font-size': 10.5, 'font-weight': '600' }, '均 ' + fmtPrice(r.avg)));
+        // Stop dot
+        svg.appendChild(svgEl('circle', { cx: x, cy: ySt, r: 5, fill: 'var(--chart-6)', stroke: 'var(--card)', 'stroke-width': 1.5 }));
+        svg.appendChild(svgEl('text', { x: x, y: ySt + 16, 'text-anchor': 'middle', fill: 'var(--error)', 'font-size': 11, 'font-weight': '700' }, '止損 ' + fmtPrice(r.stop)));
+
+        // Stage X label + risk badge
+        svg.appendChild(svgEl('text', { x: x, y: H - 10, 'text-anchor': 'middle', fill: 'var(--foreground)', 'font-size': 11.5, 'font-weight': '700' }, r.stage + '（' + r.cum + '股｜風險 ' + fmtUsd(r.loss) + '）'));
+
+        var hit = svgEl('rect', { x: x - 85, y: padT, width: 170, height: plotH, fill: 'transparent', style: 'cursor:pointer;' });
+        var html = '<div class="font-bold mb-1">' + r.stage + '（累計 ' + r.cum + ' 股）</div>'
+          + '<div>本次買入：<span class="font-mono">+' + r.add + ' 股 @ ' + fmtPrice(r.px) + '</span></div>'
+          + '<div>累計均價：<span class="font-mono font-semibold">' + fmtPrice(r.avg) + '</span></div>'
+          + '<div>統一止損：<span class="font-mono font-bold text-[var(--error)]">' + fmtPrice(r.stop) + '</span>（' + r.atr.toFixed(2) + '× ATR）</div>'
+          + '<div>最大計畫虧損：<span class="font-mono font-bold text-[var(--success)]">' + fmtUsd(r.loss) + '</span></div>'
+          + '<div class="text-[11px] text-[var(--muted-foreground)] mt-1">' + r.brk + '</div>';
+        hit.addEventListener('mousemove', function(e) { showTooltip(tip, wrap, e.clientX, e.clientY, html); });
+        hit.addEventListener('click', function(e) { showTooltip(tip, wrap, e.clientX, e.clientY, html); });
+        hit.addEventListener('mouseleave', function() { hideTooltip(tip); });
+        svg.appendChild(hit);
+      });
+    }
+
+    var a1SubBtns = Array.prototype.slice.call(document.querySelectorAll('.a1-sub-btn'));
+    a1SubBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        a1SubBtns.forEach(function(b) { b.classList.toggle('active', b === btn); });
+        renderPlanA1(btn.dataset.a1);
+      });
+    });
+    renderPlanA1('pullback');
+
+    // Plan B Table & Bars
+    document.getElementById('plan-b-tbody').innerHTML = PLAN_B.map(function(r) {
+      var safeGap = Math.abs(r.g20) <= 2500;
+      return '<tr class="' + r.cls + '">'
+        + '<td class="font-semibold">' + r.tier + '<div class="text-xs font-normal text-[var(--muted-foreground)]">' + r.wall + '</div></td>'
+        + '<td>' + fmtPrice(r.entry) + '</td>'
+        + '<td class="font-bold">' + fmtPrice(r.stop) + '</td>'
+        + '<td>' + r.pct.toFixed(1) + '%<div class="text-xs font-semibold ' + (r.atr >= 2 ? 'text-[var(--success)]' : (r.atr < 1 ? 'text-[var(--error)]' : 'text-[var(--warning)]')) + '">' + r.atr.toFixed(2) + '× ATR</div></td>'
+        + '<td class="font-bold text-[var(--primary)]">' + r.sh + ' 股</td>'
+        + '<td>' + fmtUsd(r.notl) + '</td>'
+        + '<td>' + fmtUsd(r.loss) + '</td>'
+        + '<td class="text-[var(--success)] font-semibold">' + fmtUsd(r.prof, true) + '<div class="text-xs text-[var(--muted-foreground)]">' + r.rr.toFixed(2) + ' : 1</div></td>'
+        + '<td class="font-semibold ' + (r.s56 > 60 ? 'text-[var(--error)]' : (r.s56 < 35 ? 'text-[var(--success)]' : '')) + '">' + r.s56.toFixed(1) + '% / ' + r.s62.toFixed(1) + '%</td>'
+        + '<td class="font-bold ' + (safeGap ? 'text-[var(--success)]' : (Math.abs(r.g20) > 6000 ? 'text-[var(--error)]' : 'text-[var(--warning)]')) + '">' + fmtUsd(r.g20) + (safeGap ? ' ✓' : '') + '</td>'
+        + '</tr>';
+    }).join('');
+
+    var bKeyRows = [PLAN_B[6], PLAN_B[2], PLAN_B[4], PLAN_B[5]];
+    document.getElementById('plan-b-bars').innerHTML = bKeyRows.map(function(r) {
+      var wProb = Math.min(100, r.s56);
+      var wGap = Math.min(100, (Math.abs(r.g20) / 8500) * 100);
+      var isBad = r.sh === 300;
+      return '<div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs tabular-nums">'
+        + '<div class="sm:col-span-3 font-semibold">' + r.tier + '（' + r.sh + '股）</div>'
+        + '<div class="sm:col-span-4 flex items-center gap-2"><div class="flex-1 h-3 rounded bg-[var(--card)] overflow-hidden border border-[var(--border)]"><div style="width:' + wProb + '%;background-color:' + (isBad ? 'var(--error)' : 'var(--primary)') + ';" class="h-full"></div></div><span class="w-12 text-right font-mono">' + r.s56.toFixed(1) + '%</span></div>'
+        + '<div class="sm:col-span-5 flex items-center gap-2"><div class="flex-1 h-3 rounded bg-[var(--card)] overflow-hidden border border-[var(--border)]"><div style="width:' + wGap + '%;background-color:' + (Math.abs(r.g20) <= 2500 ? 'var(--success)' : 'var(--error)') + ';" class="h-full"></div></div><span class="w-16 text-right font-mono font-bold">' + fmtUsd(r.g20) + '</span></div>'
+        + '</div>';
+    }).join('');
+
+    // Plan C1 Table & Interactive Payoff SVG
+    var c1Select = document.getElementById('c1-select');
+    PLAN_C1.forEach(function(item) {
+      var opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = item.label;
+      c1Select.appendChild(opt);
+    });
+
+    document.getElementById('plan-c1-tbody').innerHTML = PLAN_C1.map(function(r) {
+      return '<tr class="' + (r.hi ? 'row-highlight' : '') + '">'
+        + '<td class="font-semibold whitespace-nowrap">' + r.exp + '<div class="text-xs font-normal text-[var(--muted-foreground)]">' + r.dte + ' 日｜IV ' + r.iv + '</div></td>'
+        + '<td class="font-bold whitespace-nowrap">' + r.c + ' 口<div class="text-xs font-normal text-[var(--muted-foreground)]">' + r.sh + ' 股等值</div></td>'
+        + '<td class="font-mono font-bold text-[var(--primary)] whitespace-nowrap">$' + r.k1 + ' / $' + r.k2 + '</td>'
+        + '<td class="font-mono whitespace-nowrap">' + r.skew + '</td>'
+        + '<td class="font-mono">' + fmtPrice(r.deb) + '</td>'
+        + '<td class="font-mono font-bold text-[var(--success)] whitespace-nowrap">' + fmtUsd(r.lSkew) + '<div class="text-xs font-normal text-[var(--muted-foreground)]">' + fmtUsd(r.lFlat) + ' / ' + fmtUsd(r.lStr) + '</div></td>'
+        + '<td class="font-mono">' + fmtUsd(r.buf) + '</td>'
+        + '<td class="font-mono font-bold text-[var(--success)] whitespace-nowrap">' + fmtUsd(r.prof, true) + '<div class="text-xs font-normal text-[var(--muted-foreground)]">' + r.rr.toFixed(2) + ' : 1</div></td>'
+        + '<td class="font-mono font-semibold">' + fmtPrice(r.be) + '</td>'
+        + '<td class="font-mono whitespace-nowrap">' + fmtPrice(r.th) + '/日<div class="text-xs text-[var(--success)]">Vega ' + r.vg + '%對沖</div></td>'
+        + '<td class="font-mono whitespace-nowrap">' + fmtUsd(r.cash) + '<div class="text-xs text-[var(--success)]">+' + fmtUsd(r.intr) + ' 息</div></td>'
+        + '<td class="font-mono">' + r.prob.toFixed(1) + '%</td>'
+        + '</tr>';
+    }).join('');
+
+    function renderC1Payoff(id) {
+      var item = PLAN_C1.filter(function(x) { return x.id === id; })[0] || PLAN_C1[0];
+      var svg = document.getElementById('c1-payoff-svg');
+      var tip = document.getElementById('c1-payoff-tooltip');
+      var wrap = svg.parentElement;
+      svg.innerHTML = '';
+
+      var W = 760, H = 280;
+      var padL = 66, padR = 30, padT = 22, padB = 34;
+      var plotW = W - padL - padR, plotH = H - padT - padB;
+      var pMin = 80, pMax = 200;
+      var yMin = -18000, yMax = 19000;
+      function xOf(p) { return padL + ((p - pMin) / (pMax - pMin)) * plotW; }
+      function yOf(v) { return padT + ((yMax - v) / (yMax - yMin)) * plotH; }
+
+      function spreadPnl(p) {
+        var intrinsic = Math.max(0, Math.min(p, item.k2) - item.k1);
+        return intrinsic * item.sh + item.lSkew;
+      }
+      function stockPnl(p) { return (p - 137.77) * 300; }
+
+      // Grid lines
+      [-15000, -10000, -5000, 0, 5000, 10000, 15000].forEach(function(v) {
+        var y = yOf(v);
+        svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: v === 0 ? 'var(--border)' : 'var(--card-border)', 'stroke-width': v === 0 ? 1.5 : 1 }));
+        svg.appendChild(svgEl('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: 'var(--muted-foreground)', 'font-size': 10.5, class: 'tabular-nums' }, (v > 0 ? '+' : '') + (v === 0 ? '$0' : (v / 1000) + 'k')));
+      });
+      [80, 100, 120, 137.77, 160, 180, 200].forEach(function(p) {
+        var x = xOf(p);
+        svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: padT + plotH, stroke: p === 137.77 || p === 180 ? 'var(--border)' : 'var(--card-border)', 'stroke-width': 1, 'stroke-dasharray': p === 137.77 || p === 180 ? '3,3' : '' }));
+        svg.appendChild(svgEl('text', { x: x, y: H - 10, 'text-anchor': 'middle', fill: p === 180 ? 'var(--success)' : 'var(--muted-foreground)', 'font-size': 10.5, 'font-weight': p === 180 ? '700' : '400' }, '$' + Math.round(p)));
+      });
+
+      // -$2,500 Risk Limit Line
+      var yLim = yOf(-2500);
+      svg.appendChild(svgEl('line', { x1: padL, y1: yLim, x2: padL + plotW, y2: yLim, stroke: 'var(--warning)', 'stroke-width': 1.5, 'stroke-dasharray': '5,3' }));
+      svg.appendChild(svgEl('text', { x: padL + 6, y: yLim + 13, fill: 'var(--warning)', 'font-size': 10.5, 'font-weight': '700' }, '-$2,500 止損紅線（C1 全程高於紅線！）'));
+
+      // Unhedged 300-share line
+      var sPts = [80, 100, 110.22, 129.44, 137.77, 160, 180, 200].map(function(p) { return xOf(p).toFixed(1) + ',' + yOf(stockPnl(p)).toFixed(1); }).join(' L');
+      svg.appendChild(svgEl('path', { d: 'M' + sPts, fill: 'none', stroke: 'var(--chart-6)', 'stroke-width': 2.2, opacity: 0.85 }));
+
+      // C1 Spread curve
+      var cPts = [80, item.k1, item.be, item.k2, 200].map(function(p) { return xOf(p).toFixed(1) + ',' + yOf(spreadPnl(p)).toFixed(1); }).join(' L');
+      svg.appendChild(svgEl('path', { d: 'M' + cPts, fill: 'none', stroke: 'var(--chart-4)', 'stroke-width': 3 }));
+
+      // Key labels
+      svg.appendChild(svgEl('circle', { cx: xOf(item.be), cy: yOf(0), r: 4.5, fill: 'var(--chart-4)' }));
+      svg.appendChild(svgEl('text', { x: xOf(item.be), y: yOf(0) - 10, 'text-anchor': 'middle', fill: 'var(--chart-4)', 'font-size': 10.5, 'font-weight': '700' }, '打和 ' + fmtPrice(item.be)));
+      svg.appendChild(svgEl('text', { x: xOf(86), y: yOf(item.lSkew) - 7, fill: 'var(--chart-4)', 'font-size': 11, 'font-weight': '700' }, 'C1 硬底 ' + fmtUsd(item.lSkew)));
+      svg.appendChild(svgEl('text', { x: xOf(84), y: yOf(stockPnl(84)) - 8, fill: 'var(--chart-6)', 'font-size': 10.5, 'font-weight': '700' }, '300股 @$80: -$17,331'));
+
+      // Crosshair + interactive overlay
+      var cross = svgEl('line', { x1: 0, y1: padT, x2: 0, y2: padT + plotH, stroke: 'var(--foreground)', 'stroke-width': 1, 'stroke-dasharray': '2,2', opacity: 0 });
+      svg.appendChild(cross);
+
+      var overlay = svgEl('rect', { x: padL, y: padT, width: plotW, height: plotH, fill: 'transparent', style: 'cursor:crosshair;' });
+      function handleMove(e) {
+        var rect = svg.getBoundingClientRect();
+        var relX = ((e.clientX - rect.left) / rect.width) * W;
+        var clampedX = Math.max(padL, Math.min(padL + plotW, relX));
+        var price = pMin + ((clampedX - padL) / plotW) * (pMax - pMin);
+        var cp = spreadPnl(price);
+        var sp = stockPnl(price);
+        cross.setAttribute('x1', clampedX);
+        cross.setAttribute('x2', clampedX);
+        cross.setAttribute('opacity', '0.55');
+        var html = '<div class="font-bold font-mono mb-1">到期股價：' + fmtPrice(price) + '</div>'
+          + '<div>方案 C1 損益：<span class="font-mono font-bold ' + (cp >= 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]') + '">' + fmtUsd(cp, true) + '</span></div>'
+          + '<div>未對沖 300 股：<span class="font-mono font-bold ' + (sp >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]') + '">' + fmtUsd(sp, true) + '</span></div>'
+          + '<div class="text-[11px] text-[var(--muted-foreground)] mt-1">' + (sp < -2500 ? '正股已跌穿 -$2,500 預算，C1 仍鎖死於 ' + fmtUsd(item.lSkew) : '比較兩者淨損益') + '</div>';
+        showTooltip(tip, wrap, e.clientX, e.clientY, html);
+      }
+      overlay.addEventListener('mousemove', handleMove);
+      overlay.addEventListener('click', handleMove);
+      overlay.addEventListener('mouseleave', function() { cross.setAttribute('opacity', '0'); hideTooltip(tip); });
+      svg.appendChild(overlay);
+    }
+
+    c1Select.addEventListener('change', function() { renderC1Payoff(c1Select.value); });
+    renderC1Payoff('sep3');
+
+    // Plan C2 & A2 Tables
+    document.getElementById('plan-c2-tbody').innerHTML = PLAN_C2.map(function(r) {
+      return '<tr>'
+        + '<td class="font-semibold">' + r.s + '</td>'
+        + '<td>' + r.put + '</td>'
+        + '<td>' + r.call + '</td>'
+        + '<td>' + r.net + '</td>'
+        + '<td class="font-bold text-[var(--error)]">' + r.loss + '</td>'
+        + '<td>' + r.prof + '</td>'
+        + '<td class="font-bold text-[var(--error)]">' + r.note + '</td>'
+        + '</tr>';
+    }).join('');
+
+    document.getElementById('plan-a2-tbody').innerHTML = PLAN_A2.map(function(r) {
+      return '<tr class="row-danger">'
+        + '<td class="font-bold">' + r.v + '<div class="text-xs font-normal font-mono text-[var(--muted-foreground)]">' + r.leg + '</div></td>'
+        + '<td>' + r.avg + '<div class="text-xs text-[var(--muted-foreground)]">' + r.notl + '</div></td>'
+        + '<td class="font-bold">' + r.stop + '</td>'
+        + '<td>' + r.loss + '</td>'
+        + '<td class="font-bold text-[var(--error)]">' + r.room + '</td>'
+        + '<td>' + r.prof + '</td>'
+        + '<td class="font-bold text-[var(--error)]">' + r.gap + '</td>'
+        + '</tr>';
+    }).join('');
+
+    // ==================== 5. TIMELINE & WALL STREET TARGETS ====================
+    var tlContainer = document.getElementById('timeline-container');
+    tlContainer.innerHTML = TIMELINE.map(function(item) {
+      var toneCls = item.tone === 'error' ? 'tint-error text-[var(--error)]'
+        : item.tone === 'warning' ? 'tint-warning text-[var(--warning)]'
+        : item.tone === 'primary' ? 'tint-primary text-[var(--primary)]'
+        : 'tint-muted text-[var(--muted-foreground)]';
+      return '<details class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-4 py-3" ' + (item.open ? 'open' : '') + '>'
+        + '<summary class="flex flex-wrap items-center justify-between gap-2">'
+        + '<div class="flex flex-wrap items-center gap-2 min-w-0">'
+        + '<span class="font-mono text-xs font-bold tabular-nums">' + item.dt + '</span>'
+        + '<span class="text-xs px-2 py-0.5 rounded border font-semibold ' + toneCls + '">' + item.tag + '</span>'
+        + '<span class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">' + item.title + '</span>'
+        + '</div>'
+        + '<span class="acc-chevron text-xs text-[var(--muted-foreground)] shrink-0">▼</span>'
+        + '</summary>'
+        + '<p class="mt-2.5 pt-2.5 border-t border-[var(--card-border)] text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">' + item.body + '</p>'
+        + '</details>';
+    }).join('');
+
+    var toggleAllBtn = document.getElementById('toggle-all-timeline');
+    var allExpanded = false;
+    toggleAllBtn.addEventListener('click', function() {
+      allExpanded = !allExpanded;
+      Array.prototype.slice.call(tlContainer.querySelectorAll('details')).forEach(function(d) { d.open = allExpanded; });
+      toggleAllBtn.textContent = allExpanded ? '收合全部時間軸' : '展開全部時間軸';
+    });
+
+    // Wall Street PT SVG Chart
+    (function renderPtChart() {
+      var svg = document.getElementById('pt-chart-svg');
+      var tip = document.getElementById('pt-chart-tooltip');
+      var wrap = svg.parentElement;
+      var W = 600, H = 295;
+      var padL = 114, padR = 54, padT = 22, padB = 26;
+      var plotW = W - padL - padR, plotH = H - padT - padB;
+      var xMin = 100, xMax = 290;
+      function xOf(p) { return padL + ((p - xMin) / (xMax - xMin)) * plotW; }
+
+      [120, 150, 180, 210, 240, 270].forEach(function(v) {
+        var x = xOf(v);
+        svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: padT + plotH, stroke: 'var(--card-border)', 'stroke-width': 1 }));
+        svg.appendChild(svgEl('text', { x: x, y: H - 8, 'text-anchor': 'middle', fill: 'var(--muted-foreground)', 'font-size': 10.5 }, '$' + v));
+      });
+
+      var rowH = plotH / BANK_TARGETS.length;
+      BANK_TARGETS.forEach(function(b, i) {
+        var y = padT + i * rowH + 4;
+        var bh = rowH - 8;
+        var fill = b.isMean ? 'var(--chart-4)' : (b.pt < 180 ? 'var(--chart-3)' : 'var(--chart-1)');
+        var xCur = xOf(b.pt);
+
+        // Previous PT ghost bar
+        if (b.prev > b.pt) {
+          svg.appendChild(svgEl('rect', { x: padL, y: y + 2, width: xOf(b.prev) - padL, height: bh - 4, rx: 3, fill: 'var(--muted-foreground)', opacity: 0.16 }));
+        }
+        svg.appendChild(svgEl('text', { x: padL - 8, y: y + bh / 2 + 4, 'text-anchor': 'end', fill: b.isMean ? 'var(--success)' : 'var(--foreground)', 'font-size': 11, 'font-weight': b.isMean ? '700' : '500' }, b.bank));
+        svg.appendChild(svgEl('rect', { x: padL, y: y, width: xCur - padL, height: bh, rx: 3.5, fill: fill, opacity: 0.88 }));
+        svg.appendChild(svgEl('text', { x: xCur + 5, y: y + bh / 2 + 4, fill: b.isMean ? 'var(--success)' : 'var(--foreground)', 'font-size': 11, 'font-weight': '700', class: 'tabular-nums' }, '$' + (b.isMean ? b.pt.toFixed(2) : b.pt)));
+
+        var hit = svgEl('rect', { x: 0, y: y - 2, width: W, height: bh + 4, fill: 'transparent', style: 'cursor:pointer;' });
+        var up = ((b.pt / 137.77) - 1) * 100;
+        var html = '<div class="font-bold mb-1">' + b.bank + '（' + b.rating + '）</div>'
+          + '<div>最新目標價：<span class="font-mono font-bold">' + fmtPrice(b.pt) + '</span>（較現價 +' + up.toFixed(1) + '%）</div>'
+          + (b.prev !== b.pt ? '<div class="text-[var(--muted-foreground)]">下修前原目標：' + fmtPrice(b.prev) + '</div>' : '');
+        hit.addEventListener('mousemove', function(e) { showTooltip(tip, wrap, e.clientX, e.clientY, html); });
+        hit.addEventListener('click', function(e) { showTooltip(tip, wrap, e.clientX, e.clientY, html); });
+        hit.addEventListener('mouseleave', function() { hideTooltip(tip); });
+        svg.appendChild(hit);
+      });
+
+      // Reference lines: $137.77 & $180
+      var xNow = xOf(137.77), x180 = xOf(180);
+      svg.appendChild(svgEl('line', { x1: xNow, y1: padT - 4, x2: xNow, y2: padT + plotH, stroke: 'var(--error)', 'stroke-width': 1.6, 'stroke-dasharray': '3,2' }));
+      svg.appendChild(svgEl('text', { x: xNow, y: padT - 7, 'text-anchor': 'middle', fill: 'var(--error)', 'font-size': 10.5, 'font-weight': '700' }, '現價 $137.77'));
+      svg.appendChild(svgEl('line', { x1: x180, y1: padT - 4, x2: x180, y2: padT + plotH, stroke: 'var(--warning)', 'stroke-width': 1.6, 'stroke-dasharray': '4,2' }));
+      svg.appendChild(svgEl('text', { x: x180, y: padT - 7, 'text-anchor': 'middle', fill: 'var(--warning)', 'font-size': 10.5, 'font-weight': '700' }, '目標 $180'));
+    })();
+
+    // ==================== 6. INTERACTIVE CHECKLIST & CALENDAR ====================
+    var checklistWrap = document.getElementById('checklist-items');
+    var checklistBadge = document.getElementById('checklist-badge');
+
+    checklistWrap.innerHTML = CHECKLIST_RULES.map(function(r) {
+      return '<label class="check-card flex items-start gap-3 p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] cursor-pointer">'
+        + '<input type="checkbox" class="rule-chk mt-1 h-4 w-4 rounded cursor-pointer shrink-0" data-id="' + r.id + '" />'
+        + '<div class="min-w-0">'
+        + '<div class="text-xs sm:text-sm font-bold text-[var(--foreground)]">' + r.title + '</div>'
+        + '<div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">' + r.desc + '</div>'
+        + '</div>'
+        + '</label>';
+    }).join('');
+
+    var ruleChks = Array.prototype.slice.call(checklistWrap.querySelectorAll('.rule-chk'));
+    function syncChecklist() {
+      var done = 0;
+      ruleChks.forEach(function(chk) {
+        var card = chk.closest('.check-card');
+        if (card) card.classList.toggle('checked', chk.checked);
+        if (chk.checked) done++;
+      });
+      if (done === CHECKLIST_RULES.length) {
+        checklistBadge.className = 'text-xs font-mono font-bold px-3 py-1 rounded-md border tint-success text-[var(--success)] tabular-nums';
+        checklistBadge.textContent = '紀律就緒｜可依計劃掛單（5 / 5 ✓）';
+      } else {
+        checklistBadge.className = 'text-xs font-mono font-bold px-3 py-1 rounded-md border tint-warning text-[var(--warning)] tabular-nums';
+        checklistBadge.textContent = '未就緒（' + done + ' / 5）';
+      }
+    }
+    ruleChks.forEach(function(chk) { chk.addEventListener('change', syncChecklist); });
+    document.getElementById('checklist-reset').addEventListener('click', function() {
+      ruleChks.forEach(function(chk) { chk.checked = false; });
+      syncChecklist();
+    });
+
+    document.getElementById('calendar-tbody').innerHTML = CALENDAR.map(function(c) {
+      return '<tr>'
+        + '<td class="font-mono font-semibold whitespace-nowrap">' + c.dt + '</td>'
+        + '<td>' + c.ev + '</td>'
+        + '<td class="whitespace-nowrap"><span class="text-xs font-semibold px-2 py-0.5 rounded border ' + c.cls + '">' + c.sev + '</span></td>'
+        + '<td class="text-xs sm:text-sm">' + c.act + '</td>'
+        + '</tr>';
+    }).join('');
+
+  })();
+  </script>
+
+  <script>
+    (function() {
+      var btn = document.getElementById('theme-toggle');
+      var lbl = document.getElementById('theme-label');
+      if (!btn || !lbl) return;
+      function sync() {
+        lbl.textContent = document.documentElement.classList.contains('dark') ? '淺色' : '深色';
+      }
+      sync();
+      btn.addEventListener('click', function() {
+        var isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('nvda-plan-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        sync();
+        window.dispatchEvent(new Event('themechange'));
+      });
+    })();
+  </script>
+</body>
+</html>
